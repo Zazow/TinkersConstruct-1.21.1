@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import slimeknights.tconstruct.library.tools.part.ToolPartItem;
+import slimeknights.tconstruct.test.TestHelper;
 import slimeknights.tconstruct.tools.stats.HandleMaterialStats;
 import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
 import slimeknights.tconstruct.tools.stats.StatlessMaterialStats;
@@ -29,10 +30,10 @@ public class MaterialItemFixture {
     MATERIAL_ITEM_HEAD = new ToolPartItem(new Item.Properties(), HeadMaterialStats.ID);
     MATERIAL_ITEM_HANDLE = new ToolPartItem(new Item.Properties(), HandleMaterialStats.ID);
     MATERIAL_ITEM_EXTRA = new ToolPartItem(new Item.Properties(), StatlessMaterialStats.BINDING.getIdentifier());
-    BuiltInRegistries.ITEM.register(ResourceLocation.fromNamespaceAndPath("test", "test_material"), MATERIAL_ITEM);
-    BuiltInRegistries.ITEM.register(ResourceLocation.fromNamespaceAndPath("test", "test_material_2"), MATERIAL_ITEM_2);
-    BuiltInRegistries.ITEM.register(ResourceLocation.fromNamespaceAndPath("test", "test_head"), MATERIAL_ITEM_HEAD);
-    BuiltInRegistries.ITEM.register(ResourceLocation.fromNamespaceAndPath("test", "test_handle"), MATERIAL_ITEM_HANDLE);
-    BuiltInRegistries.ITEM.register(ResourceLocation.fromNamespaceAndPath("test", "test_extra"), MATERIAL_ITEM_EXTRA);
+    TestHelper.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("test", "test_material"), MATERIAL_ITEM);
+    TestHelper.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("test", "test_material_2"), MATERIAL_ITEM_2);
+    TestHelper.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("test", "test_head"), MATERIAL_ITEM_HEAD);
+    TestHelper.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("test", "test_handle"), MATERIAL_ITEM_HANDLE);
+    TestHelper.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("test", "test_extra"), MATERIAL_ITEM_EXTRA);
   }
 }

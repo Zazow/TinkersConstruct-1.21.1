@@ -89,6 +89,11 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    unitTest {
+        enable()
+        testedMod = mods.tconstruct
+    }
 }
 
 dependencies {

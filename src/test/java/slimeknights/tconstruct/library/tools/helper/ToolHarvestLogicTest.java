@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import slimeknights.mantle.data.predicate.block.BlockPredicate;
 import slimeknights.tconstruct.fixture.MaterialItemFixture;
+import slimeknights.tconstruct.test.TestHelper;
 import slimeknights.tconstruct.fixture.MaterialStatsFixture;
 import slimeknights.tconstruct.fixture.ToolDefinitionFixture;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
@@ -32,7 +33,7 @@ class ToolHarvestLogicTest extends ToolItemTest {
     MaterialItemFixture.init();
     if (pickaxeTool == null) {
       pickaxeTool = new ModifiableItem(new Item.Properties().stacksTo(1), ToolDefinitionFixture.getStandardToolDefinition());
-      BuiltInRegistries.ITEM.register(ResourceLocation.fromNamespaceAndPath("test", "pickaxe"), pickaxeTool);
+      TestHelper.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("test", "pickaxe"), pickaxeTool);
     }
   }
 
@@ -90,7 +91,7 @@ class ToolHarvestLogicTest extends ToolItemTest {
                          .build());
 
     ModifiableItem toolWithMiningModifier = new ModifiableItem(new Item.Properties(), definition);
-    BuiltInRegistries.ITEM.register(ResourceLocation.fromNamespaceAndPath("test", "tool_with_mining_modifier"), toolWithMiningModifier);
+    TestHelper.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("test", "tool_with_mining_modifier"), toolWithMiningModifier);
     ItemStack tool = buildTestTool(toolWithMiningModifier);
 
     // boosted by correct block

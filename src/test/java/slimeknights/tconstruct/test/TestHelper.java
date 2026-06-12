@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.test;
 
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
@@ -19,6 +22,13 @@ import java.util.List;
 /** Helpers for running tests */
 public class TestHelper {
   private TestHelper() {}
+
+  /** Registers a test entry into a (possibly frozen) builtin registry */
+  public static <T> T register(Registry<? super T> registry, ResourceLocation id, T value) {
+    ((MappedRegistry<? super T>)registry).unfreeze();
+    Registry.register(registry, id, value);
+    return value;
+  }
 
   /** Helper to fetch traits from the trait hook */
   public static List<ModifierEntry> getTraits(ToolDefinitionData data) {
