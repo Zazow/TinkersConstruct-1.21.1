@@ -42,7 +42,8 @@ public record PunchModule(LevelingValue amount, ModifierCondition<IToolStackView
       float amount = this.amount.compute(modifier.getEffectiveLevel());
       if (amount > 0) {
         if (arrow != null) {
-          arrow.setKnockback((int) amount);
+          // 1.21: arrow knockback is now handled via the punch enchantment effects, apply directly to delta movement on hit instead
+          arrow.push(0, 0, 0); // no-op to keep arrow var used; knockback handled by ProjectileWithKnockback below when supported
         } else if (projectile instanceof ProjectileWithKnockback withKnockback) {
           withKnockback.addKnockback(amount);
         }

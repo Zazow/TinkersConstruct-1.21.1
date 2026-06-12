@@ -149,7 +149,7 @@ public record SlurpingModule(LevelingValue strength, LevelingInt duration) imple
     if (notActive && useTime == 0) {
       FluidStack fluid = TANK_HELPER.getFluid(tool);
       if (!fluid.isEmpty() && slurp(fluid, modifier, entity, asPlayer(entity), FluidAction.SIMULATE) > 0) {
-        tool.getPersistentData().putBoolean(modifier.getId(), true);
+        tool.getPersistentData().putBoolean(modifier.getId().getId(), true);
       }
     }
 

@@ -75,7 +75,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
   }
 
   @Override
-  public RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, RegistryAccess access) {
+  public RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, net.minecraft.core.HolderLookup.Provider access) {
     ToolStack tool = inv.getTinkerable().copy();
 
     ModDataNBT persistentData = tool.getPersistentData();
@@ -100,10 +100,10 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
     }
 
     // get the banner data
-    CompoundTag bannerData = BlockItem.getBlockEntityData(banner);
+    net.minecraft.world.item.component.CustomData bannerData = banner.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
     ListTag patterns = new ListTag();
     if (bannerData != null) {
-      patterns = bannerData.getList("Patterns", Tag.TAG_COMPOUND);
+      patterns = bannerData.copyTag().getList("patterns", Tag.TAG_COMPOUND);
     }
 
     // apply the pattern

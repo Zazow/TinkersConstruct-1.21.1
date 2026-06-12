@@ -114,6 +114,10 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
 
 
   /** Creates a builder instance */
+  static MobEffectModule.Builder builder(net.minecraft.core.Holder<MobEffect> effect) {
+    return builder(effect.value());
+  }
+
   static MobEffectModule.Builder builder(MobEffect effect) {
     return new Builder(effect);
   }

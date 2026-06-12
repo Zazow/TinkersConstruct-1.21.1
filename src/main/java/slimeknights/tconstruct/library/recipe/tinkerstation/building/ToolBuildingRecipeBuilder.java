@@ -28,7 +28,7 @@ public class ToolBuildingRecipeBuilder extends AbstractRecipeBuilder<ToolBuildin
   private final IModifiable output;
   @Setter
   private int outputSize = 1;
-  @Nullable @Setter
+  @Nullable
   private ResourceLocation layoutSlot = null;
   private final List<Ingredient> extraRequirements = new ArrayList<>();
   private List<IToolPart> partsOverride = null;
@@ -36,6 +36,17 @@ public class ToolBuildingRecipeBuilder extends AbstractRecipeBuilder<ToolBuildin
   /** Modifier ID for the tipped arrow transformation recipe. Not typically needed by addons, just didn't feel like making another builder. */
   @Nullable @Setter
   private ModifierId tippedModifier = null;
+
+  /** Sets the layout slot */
+  public ToolBuildingRecipeBuilder layoutSlot(ResourceLocation slot) {
+    this.layoutSlot = slot;
+    return this;
+  }
+
+  /** Sets the layout slot from a typed ID such as a pattern */
+  public ToolBuildingRecipeBuilder layoutSlot(slimeknights.tconstruct.library.utils.ResourceId slot) {
+    return layoutSlot(slot.getId());
+  }
 
   /** Adds an extra ingredient requirement */
   public ToolBuildingRecipeBuilder addExtraRequirement(Ingredient ingredient) {

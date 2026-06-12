@@ -18,15 +18,14 @@ import java.util.function.Supplier;
 public class FlexMobEffectLiquidBlock extends FlexLiquidBlock {
   private final Supplier<MobEffectInstance> effect;
   public FlexMobEffectLiquidBlock(Properties properties, Map<Property<?>,Comparable<?>> propertyDefaultValues, Supplier<FlowingFluid> fluidSupplier, Supplier<MobEffectInstance> effect) {
-    super(properties, propertyDefaultValues, fluidSupplier);
+    super(properties, propertyDefaultValues, fluidSupplier.get());
     this.effect = effect;
   }
 
   @Override
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-    if (entity.getFluidTypeHeight(getFluid().getFluidType()) > 0 && entity instanceof LivingEntity living) {
+    if (entity.getFluidTypeHeight(this.fluid.getFluidType()) > 0 && entity instanceof LivingEntity living) {
       MobEffectInstance effect = this.effect.get();
-      effect.setCurativeItems(new ArrayList<>());
       living.addEffect(effect);
     }
   }

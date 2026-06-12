@@ -15,6 +15,7 @@ import slimeknights.tconstruct.library.tools.capability.PersistentDataCapability
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
+import slimeknights.tconstruct.tools.logic.EquipmentChangeWatcher.PlayerLastEquipment;
 
 import javax.annotation.Nullable;
 import java.util.function.Supplier;
@@ -59,4 +60,7 @@ public class TinkerAttachments {
       return modifiers.isEmpty() ? null : modifiers.serializeToNBT();
     }
   }).build());
+
+  /** Client side tracker for the player's last equipment, see {@link slimeknights.tconstruct.tools.logic.EquipmentChangeWatcher} */
+  public static final Supplier<AttachmentType<PlayerLastEquipment>> LAST_EQUIPMENT = ATTACHMENT_TYPES.register("last_equipment", () -> AttachmentType.builder(PlayerLastEquipment::new).build());
 }

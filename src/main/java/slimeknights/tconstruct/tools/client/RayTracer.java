@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 // TOOD: can this be removed?
 public class RayTracer {
@@ -84,7 +84,7 @@ public class RayTracer {
    * @return the block reach distance from the server
    */
   private static double getBlockReachDistanceServer(ServerPlayer player) {
-    return player.getAttributeValue(NeoForgeMod.BLOCK_REACH.get());
+    return player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
   }
 
   private static class ClientOnly {
@@ -94,7 +94,8 @@ public class RayTracer {
      */
     private static double getBlockReachDistanceClient() {
       assert Minecraft.getInstance().gameMode != null;
-      return Minecraft.getInstance().gameMode.getPickRange();
+      assert Minecraft.getInstance().player != null;
+      return Minecraft.getInstance().player.blockInteractionRange();
     }
   }
 }

@@ -71,7 +71,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
                        .save(consumer, location("gadgets/frame/" + FrameType.DIAMOND.getSerializedName()));
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(FrameType.CLEAR))
                        .define('e', Tags.Items.GLASS_PANES_COLORLESS)
-                       .define('M', Tags.Items.GLASS_COLORLESS)
+                       .define('M', Tags.Items.GLASS_BLOCKS_COLORLESS)
                        .pattern(" e ")
                        .pattern("eMe")
                        .pattern(" e ")
@@ -146,7 +146,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
                               .save(consumer, wrap(id(output), folder, "_campfire"));
     // furnace is 200 ticks
     ResourceLocation outputId = id(output);
-    InventoryChangeTrigger.TriggerInstance criteria = has(input);
+    net.minecraft.advancements.Criterion<InventoryChangeTrigger.TriggerInstance> criteria = has(input);
     SimpleCookingRecipeBuilder.smelting(Ingredient.of(input), RecipeCategory.FOOD, output, experience, 200)
                               .unlockedBy("has_item", criteria)
                               .save(consumer, wrap(outputId, folder, "_furnace"));

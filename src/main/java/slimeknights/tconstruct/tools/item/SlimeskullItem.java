@@ -38,8 +38,8 @@ public class SlimeskullItem extends ModifiableArmorItem {
 
   @Nullable
   @Override
-  public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-    return ArmorUtil.getDummyArmorTexture(slot);
+  public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
+    return net.minecraft.resources.ResourceLocation.parse(ArmorUtil.getDummyArmorTexture(slot));
   }
 
   @Override

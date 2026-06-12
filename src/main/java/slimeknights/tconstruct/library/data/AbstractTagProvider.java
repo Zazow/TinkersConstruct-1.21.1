@@ -10,6 +10,8 @@ import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagKey;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import slimeknights.tconstruct.library.materials.definition.MaterialId;
+import slimeknights.tconstruct.library.utils.ResourceId;
 import slimeknights.mantle.data.GenericDataProvider;
 
 import java.util.List;
@@ -123,6 +125,38 @@ public abstract class AbstractTagProvider<T> extends GenericDataProvider {
     public TagAppender<T> addOptional(ResourceLocation... ids) {
       for (ResourceLocation id : ids) {
         this.internalBuilder.addOptionalElement(id);
+      }
+      return this;
+    }
+
+    /** Adds typed IDs to the tag */
+    public TagAppender<T> add(ResourceId... ids) {
+      for (ResourceId id : ids) {
+        this.internalBuilder.addElement(id.getId());
+      }
+      return this;
+    }
+
+    /** Adds optional typed IDs to the tag */
+    public TagAppender<T> addOptional(ResourceId... ids) {
+      for (ResourceId id : ids) {
+        this.internalBuilder.addOptionalElement(id.getId());
+      }
+      return this;
+    }
+
+    /** Adds material IDs to the tag */
+    public TagAppender<T> add(MaterialId... ids) {
+      for (MaterialId id : ids) {
+        this.internalBuilder.addElement(id.location());
+      }
+      return this;
+    }
+
+    /** Adds optional material IDs to the tag */
+    public TagAppender<T> addOptional(MaterialId... ids) {
+      for (MaterialId id : ids) {
+        this.internalBuilder.addOptionalElement(id.location());
       }
       return this;
     }

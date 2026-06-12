@@ -31,6 +31,28 @@ public class CommonsClientEvents extends ClientEventBase {
   }
 
   @SubscribeEvent
+  static void registerClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+    // replaces the old MobEffect#initializeClient handling of effect visibility
+    net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions hidden = new net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions() {
+      @Override
+      public boolean isVisibleInInventory(net.minecraft.world.effect.MobEffectInstance effect) {
+        return false;
+      }
+
+      @Override
+      public boolean isVisibleInGui(net.minecraft.world.effect.MobEffectInstance effect) {
+        return false;
+      }
+    };
+    for (net.minecraft.world.effect.MobEffect effect : net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT) {
+      if (effect instanceof slimeknights.tconstruct.common.TinkerEffect tinker && !tinker.isShown()
+          && TConstruct.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect).getNamespace())) {
+        event.registerMobEffect(hidden, effect);
+      }
+    }
+  }
+
+  @SubscribeEvent
   static void clientSetup(final FMLClientSetupEvent event) {
     Font unicode = unicodeFontRender();
     TinkerBook.MATERIALS_AND_YOU.fontRenderer = unicode;

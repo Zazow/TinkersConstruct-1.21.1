@@ -16,7 +16,7 @@ import java.util.function.BiFunction;
  * map with a plain ResourceLocation) no longer matches; use {@link #getId()} at such boundaries.
  * @see IdParser
  */
-public abstract class ResourceId implements Comparable<ResourceId> {
+public abstract class ResourceId implements Comparable<ResourceId>, slimeknights.mantle.registration.object.IdAwareObject {
   /** Marker for the legacy validation-skipping constructor */
   protected static final class Dummy {}
 

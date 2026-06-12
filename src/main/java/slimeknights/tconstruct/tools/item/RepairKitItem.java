@@ -51,7 +51,7 @@ public class RepairKitItem extends MaterialItem implements IRepairKitItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level world, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag) {
     super.appendHoverText(stack, world, tooltip, flag);
     // tooltip is about inventory repair
     if (canRepairInCraftingTable()) {

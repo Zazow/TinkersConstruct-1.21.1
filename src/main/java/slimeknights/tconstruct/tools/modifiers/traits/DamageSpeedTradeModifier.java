@@ -39,10 +39,9 @@ import java.util.function.BiConsumer;
 public class DamageSpeedTradeModifier extends Modifier implements AttributesModifierHook, TooltipModifierHook, BreakSpeedModifierHook {
   private static final Component MINING_SPEED = TConstruct.makeTranslation("armor_stat", "mining_speed");
   private final float multiplier;
-  private final Lazy<UUID> uuid = Lazy.of(() -> UUID.nameUUIDFromBytes(getId().toString().getBytes()));
-  private final Lazy<String> attributeName = Lazy.of(() -> {
-    ResourceLocation id = getId();
-    return id.getPath() + "." + id.getNamespace() + ".attack_damage";
+  private final Lazy<ResourceLocation> attributeId = Lazy.of(() -> {
+    ResourceLocation id = getId().getId();
+    return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + ".attack_damage");
   });
 
   @Override
@@ -73,12 +72,12 @@ public class DamageSpeedTradeModifier extends Modifier implements AttributesModi
   }
 
   @Override
-  public void addAttributes(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot, BiConsumer<Attribute,AttributeModifier> consumer) {
+  public void addAttributes(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot, BiConsumer<net.minecraft.core.Holder<Attribute>,AttributeModifier> consumer) {
     if (slot == EquipmentSlot.MAINHAND) {
       double boost = getMultiplier(tool, modifier.getLevel());
       if (boost != 0) {
         // half boost for attack speed, its
-        consumer.accept(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid.get(), attributeName.get(), boost / 2, Operation.ADD_MULTIPLIED_TOTAL));
+        consumer.accept(Attributes.ATTACK_DAMAGE, new AttributeModifier(attributeId.get(), boost / 2, Operation.ADD_MULTIPLIED_TOTAL));
       }
     }
   }

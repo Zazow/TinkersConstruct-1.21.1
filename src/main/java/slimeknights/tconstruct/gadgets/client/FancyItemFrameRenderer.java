@@ -27,13 +27,13 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends ItemFrameRenderer<T> {
-  public static final Map<FrameType, ResourceLocation> LOCATIONS_MODEL = new EnumMap<>(FrameType.class);
-  public static final Map<FrameType, ResourceLocation> LOCATIONS_MODEL_MAP = new EnumMap<>(FrameType.class);
+  public static final Map<FrameType, net.minecraft.client.resources.model.ModelResourceLocation> LOCATIONS_MODEL = new EnumMap<>(FrameType.class);
+  public static final Map<FrameType, net.minecraft.client.resources.model.ModelResourceLocation> LOCATIONS_MODEL_MAP = new EnumMap<>(FrameType.class);
   static {
     for (FrameType type : FrameType.values()) {
       String name = type == FrameType.REVERSED_GOLD ? FrameType.GOLD.getSerializedName() : type.getSerializedName();
-      LOCATIONS_MODEL.put(type, TConstruct.getResource("block/frame/" + name));
-      LOCATIONS_MODEL_MAP.put(type, TConstruct.getResource("block/frame/" + name + "_map"));
+      LOCATIONS_MODEL.put(type, net.minecraft.client.resources.model.ModelResourceLocation.standalone(TConstruct.getResource("block/frame/" + name)));
+      LOCATIONS_MODEL_MAP.put(type, net.minecraft.client.resources.model.ModelResourceLocation.standalone(TConstruct.getResource("block/frame/" + name + "_map")));
     }
   }
 
@@ -102,12 +102,12 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         int rotation = mapdata != null ? (frameRotation + 2) % 4 * 2 : frameRotation;
         matrices.mulPose(Axis.ZP.rotationDegrees(rotation * 360f / 8f));
       }
-      if (!NeoForge.EVENT_BUS.post(new RenderItemInFrameEvent(frame, this, matrices, bufferIn, packedLight))) {
+      if (!NeoForge.EVENT_BUS.post(new RenderItemInFrameEvent(frame, this, matrices, bufferIn, packedLight)).isCanceled()) {
         if (mapdata != null) {
           matrices.scale(0.0078125F, 0.0078125F, 0.0078125F);
           matrices.translate(-64.0D, -64.0D, -1.0D);
           int light = frameType == FrameType.MANYULLYN ? 0x00F000F0 : packedLight;
-          Integer mapId = MapItem.getMapId(stack);
+          net.minecraft.world.level.saveddata.maps.MapId mapId = stack.get(net.minecraft.core.component.DataComponents.MAP_ID);
           assert mapId != null;
           Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId, mapdata, true, light);
         } else {

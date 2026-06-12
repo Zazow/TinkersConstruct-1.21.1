@@ -33,6 +33,12 @@ repositories {
             includeGroup 'curse.maven'
         }
     }
+    maven { // Crafting Tweaks, Balm
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 sourceSets {
@@ -91,6 +97,10 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     // at runtime, use the full JEI jar
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    compileOnly "dev.gigaherz.jsonthings:JsonThings-${minecraft_version}:0.13.7"
+    compileOnly 'maven.modrinth:crafting-tweaks:21.1.10+neoforge-1.21.1'
+    compileOnly 'maven.modrinth:balm:21.0.58+neoforge-1.21.1'
 
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'

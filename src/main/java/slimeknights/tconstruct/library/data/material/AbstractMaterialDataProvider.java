@@ -139,7 +139,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   /** Creates a new compat material */
   protected void addCompatMaterial(MaterialId location, int tier, int order, boolean craftable, String... tagNames) {
     ICondition condition = new OrCondition(Stream.concat(
-      Stream.of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS),
+      Stream.<ICondition>of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS),
       Arrays.stream(tagNames).map(AbstractMaterialDataProvider::tagExistsCondition)
     ).toList());
     addMaterial(location, tier, order, craftable, false, condition);

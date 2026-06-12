@@ -61,7 +61,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComple
       Level level = level();
       BlockState state = level.getBlockState(behind);
       if (!state.isAir()) {
-        InteractionResult result = state.use(level, player, hand, Util.createTraceResult(behind, direction, false));
+        InteractionResult result = state.useWithoutItem(level, player, Util.createTraceResult(behind, direction, false));
         if (result.consumesAction()) {
           return result;
         }
@@ -154,9 +154,9 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComple
   }
 
   @Override
-  protected void defineSynchedData() {
-    super.defineSynchedData();
-    this.entityData.define(VARIANT, 0);
+  protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    super.defineSynchedData(builder);
+    builder.define(VARIANT, 0);
   }
 
   /** Gets the frame type */
@@ -195,8 +195,8 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComple
   }
 
   @Override
-  public boolean ignoreExplosion() {
-    return super.ignoreExplosion() || getFrameId() == FrameType.NETHERITE.getId();
+  public boolean ignoreExplosion(net.minecraft.world.level.Explosion explosion) {
+    return super.ignoreExplosion(explosion) || getFrameId() == FrameType.NETHERITE.getId();
   }
 
   @Override

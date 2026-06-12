@@ -7,6 +7,10 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 /** Variable that fetches a number from modifier data */
 public record ModDataVariable(ResourceLocation key, ModDataSource source) implements ToolVariable {
+  public ModDataVariable(slimeknights.tconstruct.library.utils.ResourceId key, ModDataSource source) {
+    this(key.getId(), source);
+  }
+
   public static final RecordLoadable<ModDataVariable> LOADER = RecordLoadable.create(
     Loadables.RESOURCE_LOCATION.requiredField("key", ModDataVariable::key),
     ModDataSource.LOADABLE.requiredField("source", ModDataVariable::source),

@@ -9,6 +9,10 @@ import java.util.function.Supplier;
 
 /** Variable that fetches an attribute value */
 public record AttributeEntityVariable(Attribute attribute) implements EntityVariable {
+  public AttributeEntityVariable(net.minecraft.core.Holder<Attribute> attribute) {
+    this(attribute.value());
+  }
+
   public static final RecordLoadable<AttributeEntityVariable> LOADER = RecordLoadable.create(Loadables.ATTRIBUTE.requiredField("attribute", AttributeEntityVariable::attribute), AttributeEntityVariable::new);
 
   public AttributeEntityVariable(Supplier<Attribute> attribute) {

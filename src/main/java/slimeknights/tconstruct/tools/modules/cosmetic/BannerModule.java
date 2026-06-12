@@ -77,12 +77,10 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
         for (int i = 0; i < patterns.size(); i++) {
           CompoundTag tag = patterns.getCompound(i);
           DyeColor dye = DyeColor.byId(tag.getInt(KEY_DYE));
-          Holder<BannerPattern> holder = BannerPattern.byHash(tag.getString(KEY_PATTERN));
-          if (holder != null) {
-            // note that Forge is dumb in BannerItem with their patch - mojang already adds the mod ID to the tooltip key
-            holder.unwrapKey().ifPresent(key ->
-              tooltip.add(Component.translatable("block.minecraft.banner." + key.location().toShortLanguageKey() + '.' + dye.getName()).withStyle(ChatFormatting.GRAY)));
-
+          ResourceLocation patternId = ResourceLocation.tryParse(tag.getString(KEY_PATTERN));
+          if (patternId != null) {
+            // note mojang already adds the mod ID to the tooltip key
+            tooltip.add(Component.translatable("block.minecraft.banner." + patternId.toShortLanguageKey() + '.' + dye.getName()).withStyle(ChatFormatting.GRAY));
           }
         }
       } else {
@@ -107,10 +105,9 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
     ListTag patterns = new ListTag();
 
     // add in the base pattern, it only exists on shields and we copy from banners
-    BannerPattern base = BuiltInRegistries.BANNER_PATTERN.get(BannerPatterns.BASE);
-    if (base != null) {
+    {
       CompoundTag basePattern = new CompoundTag();
-      basePattern.putString(KEY_PATTERN, base.getHashname());
+      basePattern.putString(KEY_PATTERN, "minecraft:base");
       basePattern.putInt(KEY_DYE, dye.getId());
       basePattern.putInt(KEY_COLOR, baseColor);
       patterns.add(basePattern);
@@ -123,11 +120,11 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
     for (int i = 0; i < banner.size(); i++) {
       CompoundTag original = banner.getCompound(i);
       CompoundTag copy = new CompoundTag();
-      // copy the pattern as is
-      String pattern = original.getString("Pattern");
+      // copy the pattern as is, in 1.21 patterns are stored by ID
+      String pattern = original.getString("pattern");
       copy.putString(KEY_PATTERN, pattern);
       // convert the color from a dye color to an integer
-      dye = DyeColor.byId(original.getInt("Color"));
+      dye = DyeColor.byName(original.getString("color"), DyeColor.WHITE);
       int color = Util.getColor(dye);
       copy.putInt(KEY_DYE, dye.getId()); // dye for the tooltip
       copy.putInt(KEY_COLOR, color); // color for the model

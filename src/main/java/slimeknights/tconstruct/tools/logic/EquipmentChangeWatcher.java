@@ -1,28 +1,16 @@
 package slimeknights.tconstruct.tools.logic;
 
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.capabilities.Capability;
-import net.neoforged.neoforge.common.capabilities.CapabilityManager;
-import net.neoforged.neoforge.common.capabilities.CapabilityToken;
-import net.neoforged.neoforge.common.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.common.capabilities.RegisterCapabilitiesEvent;
-import slimeknights.mantle.util.LazyOptional;
-import net.neoforged.neoforge.event.AttachCapabilitiesEvent;
-import net.neoforged.neoforge.event.TickEvent.Phase;
-import net.neoforged.neoforge.event.TickEvent.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
-import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.TinkerAttachments;
 import slimeknights.tconstruct.library.events.ToolEquipmentChangeEvent;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -30,33 +18,24 @@ import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Capability to make it easy for modifiers to store common data on the player, primarily used for armor
+ * Logic to make it easy for modifiers to detect equipment changes on the player, primarily used for armor
  */
 public class EquipmentChangeWatcher {
   private EquipmentChangeWatcher() {}
 
-  /** Capability ID */
-  private static final ResourceLocation ID = TConstruct.getResource("equipment_watcher");
-  /** Capability type */
-  public static final Capability<PlayerLastEquipment> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
-
-  /** Registers this capability */
+  /** Registers the event listeners */
   public static void register() {
-    TConstruct.modBus.addListener(EventPriority.NORMAL, false, RegisterCapabilitiesEvent.class, event -> event.register(PlayerLastEquipment.class));
-
     // equipment change is used on both sides
     NeoForge.EVENT_BUS.addListener(EquipmentChangeWatcher::onEquipmentChange);
 
-    // only need to use the cap and the player tick on the client
+    // only need to use the attachment and the player tick on the client
     if (FMLEnvironment.dist == Dist.CLIENT) {
       NeoForge.EVENT_BUS.addListener(EquipmentChangeWatcher::onPlayerTick);
-      NeoForge.EVENT_BUS.addGenericListener(Entity.class, EquipmentChangeWatcher::attachCapability);
     }
   }
 
@@ -68,21 +47,12 @@ public class EquipmentChangeWatcher {
     runModifierHooks(event.getEntity(), event.getSlot(), event.getFrom(), event.getTo());
   }
 
-  /** Event listener to attach the capability */
-  private static void attachCapability(AttachCapabilitiesEvent<Entity> event) {
-    Entity entity = event.getObject();
-    if (entity.getCommandSenderWorld().isClientSide && entity instanceof Player) {
-      PlayerLastEquipment provider = new PlayerLastEquipment((Player) entity);
-      event.addCapability(ID, provider);
-      event.addListener(provider);
-    }
-  }
-
   /** Client side modifier hooks */
-  private static void onPlayerTick(PlayerTickEvent event) {
-    // only run for client side players every 5 ticks
-    if (event.phase == Phase.END && event.side == LogicalSide.CLIENT) {
-      event.player.getCapability(CAPABILITY).ifPresent(PlayerLastEquipment::update);
+  private static void onPlayerTick(PlayerTickEvent.Post event) {
+    // only run for client side players
+    Player player = event.getEntity();
+    if (player.level().isClientSide) {
+      player.getData(TinkerAttachments.LAST_EQUIPMENT).update();
     }
   }
 
@@ -127,23 +97,20 @@ public class EquipmentChangeWatcher {
   /* Required methods */
 
   /** Data class that runs actual update logic */
-  protected static class PlayerLastEquipment implements ICapabilityProvider, Runnable {
+  public static class PlayerLastEquipment {
     @Nullable
     private final Player player;
     private final Map<EquipmentSlot,ItemStack> lastItems = new EnumMap<>(EquipmentSlot.class);
-    private LazyOptional<PlayerLastEquipment> capability;
 
-    private PlayerLastEquipment(@Nullable Player player) {
-      this.player = player;
+    public PlayerLastEquipment(IAttachmentHolder holder) {
+      this.player = holder instanceof Player p ? p : null;
       for (EquipmentSlot slot : EquipmentSlot.values()) {
         lastItems.put(slot, ItemStack.EMPTY);
       }
-      this.capability = LazyOptional.of(() -> this);
     }
 
     /** Called on player tick to update the stacks and run the event */
     public void update() {
-      // run twice a second, should be plenty fast enough
       if (player != null) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
           ItemStack newStack = player.getItemBySlot(slot);
@@ -154,19 +121,6 @@ public class EquipmentChangeWatcher {
           }
         }
       }
-    }
-
-    /** Called on capability invalidate to invalidate */
-    @Override
-    public void run() {
-      capability.invalidate();
-      capability = LazyOptional.of(() -> this);
-    }
-
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-      return CAPABILITY.orEmpty(cap, capability);
     }
   }
 }

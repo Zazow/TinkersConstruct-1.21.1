@@ -39,10 +39,7 @@ public class SlotButtonItem extends Button {
     return this;
   }
 
-  @Override
-  public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-    super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-  }
+
 
   @Override
   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {

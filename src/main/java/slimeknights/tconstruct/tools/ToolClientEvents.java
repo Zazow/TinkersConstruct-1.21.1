@@ -26,8 +26,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.TickEvent.Phase;
-import net.neoforged.neoforge.event.TickEvent.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.LogicalSide;
 import net.neoforged.fml.ModList;
@@ -117,14 +116,69 @@ public class ToolClientEvents extends ClientEventBase {
     manager.registerReloadListener(HarvestTiers.RELOAD_LISTENER);
     ArmorModelManager.init(manager);
     manager.registerReloadListener(TrimArmorTextureSupplier.CACHE_INVALIDATOR);
-    ShieldBannerModifierSpriteSource.register();
+  }
+
+  @SubscribeEvent
+  static void registerSpriteSources(final net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent event) {
+    ShieldBannerModifierSpriteSource.register(event);
+  }
+
+  @SubscribeEvent
+  static void registerClientExtensions(final net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+    // helmet charging effect renders a charge bar over its icon
+    event.registerMobEffect(new net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions() {
+      private static final net.minecraft.resources.ResourceLocation BAR_KEY = TConstruct.getResource("helmet_charging_bar");
+
+      @Override
+      public boolean isVisibleInInventory(net.minecraft.world.effect.MobEffectInstance instance) {
+        return false;
+      }
+
+      @Override
+      public boolean renderGuiIcon(net.minecraft.world.effect.MobEffectInstance instance, net.minecraft.client.gui.Gui gui, net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float z, float alpha) {
+        // start by drawing the original texture, skip alpha
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.client.resources.MobEffectTextureManager textures = mc.getMobEffectTextures();
+        net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = textures.get(instance.getEffect());
+        graphics.blit(x + 3, y + 3, 0, 18, 18, sprite);
+
+        // if the helmet has a drawtime, render the extra bar
+        if (mc.player != null) {
+          net.minecraft.world.item.ItemStack helmet = mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+          if (!helmet.isEmpty()) {
+            // if we have a drawtime, draw the bar overlaying the icon
+            int duration = instance.getDuration();
+            int drawtime = slimeknights.tconstruct.library.tools.helper.ModifierUtil.getPersistentInt(helmet, slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook.KEY_DRAWTIME, 0);
+            int dd = drawtime + 20;
+            if (drawtime > 0 && duration < dd) {
+              sprite = textures.getSprite(BAR_KEY);
+              int height;
+              if (duration < 20) {
+                height = 18;
+              } else {
+                height = (dd - duration) * 18 / drawtime;
+              }
+              float v0 = sprite.getV0(), v1 = sprite.getV1();
+              int yOffset = (18 - height);
+              graphics.innerBlit(sprite.atlasLocation(), x + 3, x + 21, y + 3 + yOffset, y + 21, 0, sprite.getU0(), sprite.getU1(), v0 + (v1 - v0) * yOffset / 18f, v1);
+            }
+          }
+        }
+        return true;
+      }
+    }, TinkerModifiers.helmetCharging.get());
+  }
+
+  @SubscribeEvent
+  static void registerMenuScreens(final net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+    event.register(TinkerTools.toolContainer.get(), ToolContainerScreen::new);
   }
 
   @SubscribeEvent
   static void registerModelLoaders(RegisterGeometryLoaders event) {
-    event.register("material", MaterialModel.LOADER);
-    event.register("tool", ToolModel.LOADER);
-    event.register("material_block", MaterialBlockModel.LOADER);
+    event.register(slimeknights.tconstruct.TConstruct.getResource("material"), MaterialModel.LOADER);
+    event.register(slimeknights.tconstruct.TConstruct.getResource("tool"), ToolModel.LOADER);
+    event.register(slimeknights.tconstruct.TConstruct.getResource("material_block"), MaterialBlockModel.LOADER);
   }
 
   @SubscribeEvent
@@ -172,8 +226,6 @@ public class ToolClientEvents extends ClientEventBase {
       // fake ingot showing in the book is a little nicer than the repair kits
       AbstractMaterialContent.registerFallbackPart(TinkerToolParts.fakeIngot);
       AbstractMaterialContent.registerFallbackPart(TinkerToolParts.fakeStorageBlockItem);
-      // screens
-      MenuScreens.register(TinkerTools.toolContainer.get(), ToolContainerScreen::new);
 
       // properties
       // stone
@@ -284,7 +336,7 @@ public class ToolClientEvents extends ClientEventBase {
     event.register((stack, index) -> {
       ModifierId modifier = ModifierCrystalItem.getModifier(stack);
       if (modifier != null) {
-        return ResourceColorManager.getColor(Util.makeTranslationKey("modifier", modifier));
+        return ResourceColorManager.getColor(Util.makeTranslationKey("modifier", modifier.getId()));
       }
       return -1;
     }, TinkerModifiers.modifierCrystal);
@@ -299,18 +351,18 @@ public class ToolClientEvents extends ClientEventBase {
   private static boolean wasLeggingsInteracting = false;
 
   /** Called on player tick to handle keybinding presses */
-  private static void handleKeyBindings(PlayerTickEvent event) {
+  private static void handleKeyBindings(PlayerTickEvent.Pre event) {
     Minecraft minecraft = Minecraft.getInstance();
-    if (minecraft.player != null && minecraft.player == event.player && event.phase == Phase.START && event.side == LogicalSide.CLIENT && !minecraft.player.isSpectator()) {
+    if (minecraft.player != null && minecraft.player == event.getEntity() && event.getEntity().level().isClientSide && !minecraft.player.isSpectator()) {
 
       // jumping in mid air for double jump
       // ensure we pressed the key since the last tick, holding should not use all your jumps at once
       boolean isJumping = minecraft.options.keyJump.isDown();
       if (!wasJumping && isJumping) {
-        if (TinkerEffects.antigravity.get().antigravityJump(event.player)) {
+        if (TinkerEffects.antigravity.get().antigravityJump(event.getEntity())) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.ANTIGRAVITY_JUMP);
         }
-        else if (DoubleJumpHandler.extraJump(event.player)) {
+        else if (DoubleJumpHandler.extraJump(event.getEntity())) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.DOUBLE_JUMP);
         }
       }
@@ -320,12 +372,12 @@ public class ToolClientEvents extends ClientEventBase {
       boolean isHelmetInteracting = HELMET_INTERACT.isDown();
       if (!wasHelmetInteracting && isHelmetInteracting) {
         TooltipKey key = SafeClientAccess.getTooltipKey();
-        if (InteractionHandler.startArmorInteract(event.player, EquipmentSlot.HEAD, key)) {
+        if (InteractionHandler.startArmorInteract(event.getEntity(), EquipmentSlot.HEAD, key)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.getStartHelmetInteract(key));
         }
       }
       if (wasHelmetInteracting && !isHelmetInteracting) {
-        if (InteractionHandler.stopArmorInteract(event.player, EquipmentSlot.HEAD)) {
+        if (InteractionHandler.stopArmorInteract(event.getEntity(), EquipmentSlot.HEAD)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.STOP_HELMET_INTERACT);
         }
       }
@@ -334,12 +386,12 @@ public class ToolClientEvents extends ClientEventBase {
       boolean isLeggingsInteract = LEGGINGS_INTERACT.isDown();
       if (!wasLeggingsInteracting && isLeggingsInteract) {
         TooltipKey key = SafeClientAccess.getTooltipKey();
-        if (InteractionHandler.startArmorInteract(event.player, EquipmentSlot.LEGS, key)) {
+        if (InteractionHandler.startArmorInteract(event.getEntity(), EquipmentSlot.LEGS, key)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.getStartLeggingsInteract(key));
         }
       }
       if (wasLeggingsInteracting && !isLeggingsInteract) {
-        if (InteractionHandler.stopArmorInteract(event.player, EquipmentSlot.LEGS)) {
+        if (InteractionHandler.stopArmorInteract(event.getEntity(), EquipmentSlot.LEGS)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.STOP_LEGGINGS_INTERACT);
         }
       }
@@ -355,7 +407,7 @@ public class ToolClientEvents extends ClientEventBase {
     if (player.isUsingItem() && !player.isPassenger()) {
       ItemStack using = player.getUseItem();
       // start with the attribute
-      double speed = player.getAttributeValue(TinkerAttributes.USE_ITEM_SPEED.get());
+      double speed = player.getAttributeValue(TinkerAttributes.USE_ITEM_SPEED.getHolder());
       // start by calculating tool stat, not an attribute to ensure both hands get their say
       if (using.is(TinkerTags.Items.HELD)) {
         ToolStack tool = ToolStack.from(using);

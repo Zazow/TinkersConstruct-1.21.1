@@ -11,12 +11,12 @@ import slimeknights.tconstruct.tools.menu.ToolContainerMenu;
 /** Packet used when a fluid is changed inside a tool container menu */
 public record ToolContainerFluidUpdatePacket(FluidStack fluid) implements IThreadsafePacket {
   public ToolContainerFluidUpdatePacket(FriendlyByteBuf buffer) {
-    this(buffer.readFluidStack());
+    this(FluidStack.OPTIONAL_STREAM_CODEC.decode((net.minecraft.network.RegistryFriendlyByteBuf)buffer));
   }
 
   @Override
   public void encode(FriendlyByteBuf buffer) {
-    buffer.writeFluidStack(fluid);
+    FluidStack.OPTIONAL_STREAM_CODEC.encode((net.minecraft.network.RegistryFriendlyByteBuf)buffer, fluid);
   }
 
   @Override

@@ -8,6 +8,10 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
 
 /** Gets the level of the mob effect on an entity */
 public record EntityEffectLevelVariable(MobEffect effect) implements EntityVariable {
+  public EntityEffectLevelVariable(net.minecraft.core.Holder<MobEffect> effect) {
+    this(effect.value());
+  }
+
   public static final RecordLoadable<EntityEffectLevelVariable> LOADER = RecordLoadable.create(Loadables.MOB_EFFECT.requiredField("effect", EntityEffectLevelVariable::effect), EntityEffectLevelVariable::new);
 
   @Override

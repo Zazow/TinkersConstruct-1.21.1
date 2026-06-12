@@ -32,6 +32,10 @@ public class MultilayerArmorItem extends ModifiableArmorItem {
     this.name = name;
   }
 
+  public MultilayerArmorItem(ModifiableArmorMaterial material, ArmorItem.Type slot, Properties properties, ToolDefinition toolDefinition, ResourceLocation name) {
+    this(material.getMaterial(), slot, properties, toolDefinition, name);
+  }
+
 
   @Override
   public void initializeClient(Consumer<IClientItemExtensions> consumer) {

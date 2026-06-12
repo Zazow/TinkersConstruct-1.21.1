@@ -2,6 +2,7 @@ package slimeknights.tconstruct.library.modifiers.fluid;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -166,6 +167,21 @@ public record FluidMobEffect(MobEffect effect, int time, int level, @Nullable Li
     /** Adds an effect to the builder */
     public Builder effect(MobEffect effect, int time) {
       return effect(effect, time, 1);
+    }
+
+    /** Adds an effect to the builder with the passed cures. If none are passed, effect will have no cure*/
+    public Builder effectCure(Holder<MobEffect> effect, int time, int level, Item... curativeItems) {
+      return effectCure(effect.value(), time, level, curativeItems);
+    }
+
+    /** Adds an effect to the builder with default cures */
+    public Builder effect(Holder<MobEffect> effect, int time, int level) {
+      return effect(effect.value(), time, level);
+    }
+
+    /** Adds an effect to the builder */
+    public Builder effect(Holder<MobEffect> effect, int time) {
+      return effect(effect.value(), time);
     }
 
     private List<FluidMobEffect> getEffects() {

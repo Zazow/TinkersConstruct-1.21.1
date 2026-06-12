@@ -41,7 +41,6 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
     FloatLoadable.PERCENT.requiredField("extra_drop_chance", m -> m.extraDropChance),
     AutosmeltModule::new);
   /** Inventory instance to use for recipe search */
-  private static final SingleItemContainer INVENTORY = new SingleItemContainer();
 
   private final List<RecipeType<? extends AbstractCookingRecipe>> recipeTypes;
   private final float extraDropChance;
@@ -82,17 +81,17 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
    * @param world  World instance
    * @return  Furnace recipe
    */
+  @SuppressWarnings("unchecked")
   private Optional<? extends AbstractCookingRecipe> findRecipe(ItemStack stack, Level world) {
-    INVENTORY.setStack(stack);
+    net.minecraft.world.item.crafting.SingleRecipeInput input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack);
     // try each recipe type to see if we have a recipe for any of them
     Optional<? extends AbstractCookingRecipe> recipe = Optional.empty();
     for (RecipeType<? extends AbstractCookingRecipe> recipeType : recipeTypes) {
-      recipe = world.getRecipeManager().getRecipeFor(recipeType, INVENTORY, world);
+      recipe = world.getRecipeManager().getRecipeFor((RecipeType<AbstractCookingRecipe>)recipeType, input, world).map(net.minecraft.world.item.crafting.RecipeHolder::value);
       if (recipe.isPresent()) {
         break;
       }
     }
-    INVENTORY.setStack(ItemStack.EMPTY);
     return recipe;
   }
 
@@ -104,8 +103,8 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
    */
   @Nullable
   private AbstractCookingRecipe findCachedRecipe(ItemStack stack, Level world) {
-    // don't use the cache if there is a tag, prevent breaking NBT sensitive recipes
-    if (stack.hasTag()) {
+    // don't use the cache if there are components, prevent breaking component sensitive recipes
+    if (!stack.getComponentsPatch().isEmpty()) {
       return findRecipe(stack, world).orElse(null);
     }
     try {
@@ -129,9 +128,7 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
     AbstractCookingRecipe recipe = findCachedRecipe(stack, world);
     if (recipe != null) {
       // fetch recipe result, may be input sensitive
-      INVENTORY.setStack(stack);
-      ItemStack output = recipe.assemble(INVENTORY, world.registryAccess());
-      INVENTORY.setStack(ItemStack.EMPTY);
+      ItemStack output = recipe.assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world.registryAccess());
       // scale the stack size based on the input size
       if (stack.getCount() > 1) {
         // recipe output is a copy, safe to modify

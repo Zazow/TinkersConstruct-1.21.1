@@ -199,6 +199,14 @@ public record AttributeModule(String unique, Holder<Attribute> attribute, Operat
 
 
   /** Creates a new builder instance */
+  public static Builder builder(Attribute attribute, Operation operation) {
+    return builder(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute), operation);
+  }
+
+  public static Builder builder(slimeknights.mantle.registration.object.RegistryObject<Attribute> attribute, Operation operation) {
+    return builder(attribute.getHolder(), operation);
+  }
+
   public static Builder builder(Holder<Attribute> attribute, Operation operation) {
     return new Builder(attribute, operation);
   }

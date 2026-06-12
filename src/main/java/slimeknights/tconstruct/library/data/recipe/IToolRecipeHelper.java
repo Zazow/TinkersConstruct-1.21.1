@@ -62,6 +62,20 @@ public interface IToolRecipeHelper extends ICastCreationHelper {
   }
 
   /**
+   * Registers recipe for tool building with a typed layout slot ID
+   */
+  default void toolBuilding(RecipeOutput consumer, IModifiable tool, String folder, slimeknights.tconstruct.library.utils.ResourceId layoutSlot) {
+    toolBuilding(consumer, tool, folder, layoutSlot.getId());
+  }
+
+  /**
+   * Registers recipe for tool building with a typed layout slot ID
+   */
+  default void toolBuilding(RecipeOutput consumer, Supplier<? extends IModifiable> tool, String folder, slimeknights.tconstruct.library.utils.ResourceId layoutSlot) {
+    toolBuilding(consumer, tool.get(), folder, layoutSlot.getId());
+  }
+
+  /**
    * Adds part casting recipes for using a part. Does not add part builder recipes or cast creation recipes
    * @param consumer Recipe consumer
    * @param part     Part to be crafted

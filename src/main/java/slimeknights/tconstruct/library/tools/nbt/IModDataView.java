@@ -5,6 +5,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import slimeknights.tconstruct.library.tools.SlotType;
+import slimeknights.tconstruct.library.utils.ResourceId;
 
 import java.util.function.BiFunction;
 
@@ -129,5 +130,58 @@ public interface IModDataView {
    */
   default ListTag getList(ResourceLocation name, int type) {
     return get(name, (tag, key) -> tag.getList(key, type));
+  }
+
+
+  /* ResourceId overloads, as typed IDs no longer extend resource locations */
+
+  /** @see #get(ResourceLocation, BiFunction) */
+  default <T> T get(ResourceId name, BiFunction<CompoundTag,String,T> function) {
+    return get(name.getId(), function);
+  }
+
+  /** @see #contains(ResourceLocation) */
+  default boolean contains(ResourceId name) {
+    return contains(name.getId());
+  }
+
+  /** @see #contains(ResourceLocation, int) */
+  default boolean contains(ResourceId name, int type) {
+    return contains(name.getId(), type);
+  }
+
+  /** @see #get(ResourceLocation) */
+  default Tag get(ResourceId name) {
+    return get(name.getId());
+  }
+
+  /** @see #getInt(ResourceLocation) */
+  default int getInt(ResourceId name) {
+    return getInt(name.getId());
+  }
+
+  /** @see #getBoolean(ResourceLocation) */
+  default boolean getBoolean(ResourceId name) {
+    return getBoolean(name.getId());
+  }
+
+  /** @see #getFloat(ResourceLocation) */
+  default float getFloat(ResourceId name) {
+    return getFloat(name.getId());
+  }
+
+  /** @see #getString(ResourceLocation) */
+  default String getString(ResourceId name) {
+    return getString(name.getId());
+  }
+
+  /** @see #getCompound(ResourceLocation) */
+  default CompoundTag getCompound(ResourceId name) {
+    return getCompound(name.getId());
+  }
+
+  /** @see #getList(ResourceLocation, int) */
+  default ListTag getList(ResourceId name, int type) {
+    return getList(name.getId(), type);
   }
 }

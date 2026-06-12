@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.tools.modifiers.effect;
 
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.tconstruct.common.TinkerEffect;
 
@@ -17,7 +18,7 @@ public class NoMilkEffect extends TinkerEffect {
   }
 
   @Override
-  public List<ItemStack> getCurativeItems() {
-    return new ArrayList<>();
+  public void fillEffectCures(java.util.Set<net.neoforged.neoforge.common.EffectCure> cures, MobEffectInstance effectInstance) {
+    // no cures
   }
 }

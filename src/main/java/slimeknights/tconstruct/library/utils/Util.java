@@ -304,6 +304,15 @@ public class Util {
     return net.minecraft.world.item.ItemStack.parseOptional(registries, tag);
   }
 
+  /** Gets the looting level from the loot context, replacing the removed forge getLootingModifier */
+  public static int getLootingLevel(net.minecraft.world.level.storage.loot.LootContext context) {
+    if (context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ATTACKING_ENTITY) instanceof net.minecraft.world.entity.LivingEntity attacker) {
+      return net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(
+        attacker.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.LOOTING), attacker);
+    }
+    return 0;
+  }
+
   /** Saves an item stack to legacy NBT using the current registry access, returning an empty tag if unavailable */
   public static CompoundTag saveOptional(net.minecraft.world.item.ItemStack stack) {
     net.minecraft.core.HolderLookup.Provider registries = getRegistryAccess();

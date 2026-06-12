@@ -359,6 +359,17 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
 
     protected Builder() {}
 
+    /** Sets the key */
+    public Builder key(@Nullable ResourceLocation key) {
+      this.key = key;
+      return this;
+    }
+
+    /** Sets the key from a typed ID */
+    public Builder key(slimeknights.tconstruct.library.utils.ResourceId key) {
+      return key(key.getId());
+    }
+
     /** Copies properties from the given module, excluding slots which is terminal. */
     public Builder from(InventoryModule inventory) {
       this.key = inventory.key;

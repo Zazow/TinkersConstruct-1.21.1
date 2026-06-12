@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import slimeknights.tconstruct.library.utils.ResourceId;
 
 import java.util.function.BiFunction;
 
@@ -102,6 +103,39 @@ public class ModDataNBT implements IModDataView {
    */
   public void remove(ResourceLocation name) {
     data.remove(name.toString());
+  }
+
+
+  /* ResourceId overloads, as typed IDs no longer extend resource locations */
+
+  /** @see #put(ResourceLocation, Tag) */
+  public void put(ResourceId name, Tag nbt) {
+    put(name.getId(), nbt);
+  }
+
+  /** @see #putInt(ResourceLocation, int) */
+  public void putInt(ResourceId name, int value) {
+    putInt(name.getId(), value);
+  }
+
+  /** @see #putBoolean(ResourceLocation, boolean) */
+  public void putBoolean(ResourceId name, boolean value) {
+    putBoolean(name.getId(), value);
+  }
+
+  /** @see #putFloat(ResourceLocation, float) */
+  public void putFloat(ResourceId name, float value) {
+    putFloat(name.getId(), value);
+  }
+
+  /** @see #putString(ResourceLocation, String) */
+  public void putString(ResourceId name, String value) {
+    putString(name.getId(), value);
+  }
+
+  /** @see #remove(ResourceLocation) */
+  public void remove(ResourceId name) {
+    remove(name.getId());
   }
 
 

@@ -15,6 +15,10 @@ import javax.annotation.Nullable;
 
 /** Variable that fetches a number from projectile persistent data data */
 public record PersistentDataPowerVariable(ResourceLocation key, float fallback) implements PowerVariable {
+  public PersistentDataPowerVariable(slimeknights.tconstruct.library.utils.ResourceId key, float fallback) {
+    this(key.getId(), fallback);
+  }
+
   public static final RecordLoadable<PersistentDataPowerVariable> LOADER = RecordLoadable.create(
     Loadables.RESOURCE_LOCATION.requiredField("key", PersistentDataPowerVariable::key),
     FloatLoadable.ANY.requiredField("fallback", PersistentDataPowerVariable::fallback),

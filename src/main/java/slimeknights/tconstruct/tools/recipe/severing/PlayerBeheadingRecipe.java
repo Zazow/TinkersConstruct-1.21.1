@@ -32,9 +32,8 @@ public class PlayerBeheadingRecipe extends SeveringRecipe {
   @Override
   public ItemStack getOutput(Entity entity) {
     ItemStack stack = new ItemStack(Items.PLAYER_HEAD);
-    if (entity instanceof Player) {
-      GameProfile gameprofile = ((Player)entity).getGameProfile();
-      stack.getOrCreateTag().put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameprofile));
+    if (entity instanceof Player player) {
+      stack.set(net.minecraft.core.component.DataComponents.PROFILE, new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()));
     }
     return stack;
   }

@@ -442,12 +442,15 @@ public abstract class MultiblockCuboid<T extends MultiblockStructureData> {
     if (!rootTag.contains(key, Tag.TAG_LIST)) {
       return Collections.emptyList();
     }
-    ListTag list = rootTag.getList(key, Tag.TAG_COMPOUND);
+    ListTag list = rootTag.getList(key, Tag.TAG_INT_ARRAY);
     List<BlockPos> collection = new ArrayList<>(list.size());
     for (int i = 0; i < list.size(); i++) {
-      BlockPos pos = NbtUtils.readBlockPos(list.getCompound(i));
-      if (!pos.equals(BlockPos.ZERO)) {
-        collection.add(pos.offset(offset));
+      int[] arr = list.getIntArray(i);
+      if (arr.length == 3) {
+        BlockPos pos = new BlockPos(arr[0], arr[1], arr[2]);
+        if (!pos.equals(BlockPos.ZERO)) {
+          collection.add(pos.offset(offset));
+        }
       }
     }
     return collection;

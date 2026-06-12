@@ -10,6 +10,10 @@ import slimeknights.mantle.data.predicate.IJsonPredicate;
  * Predicate that checks if an entity has the given mob effect.
  */
 public record HasMobEffectPredicate(MobEffect effect) implements LivingEntityPredicate {
+  public HasMobEffectPredicate(net.minecraft.core.Holder<MobEffect> effect) {
+    this(effect.value());
+  }
+
   public static final RecordLoadable<HasMobEffectPredicate> LOADER = RecordLoadable.create(Loadables.MOB_EFFECT.requiredField("effect", HasMobEffectPredicate::effect), HasMobEffectPredicate::new);
 
   @Override

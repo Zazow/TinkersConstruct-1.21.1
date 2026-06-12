@@ -34,12 +34,12 @@ public class TableClientEvents extends ClientEventBase {
   }
 
   @SubscribeEvent
-  static void setupClient(final FMLClientSetupEvent event) {
-    MenuScreens.register(TinkerTables.craftingStationContainer.get(), CraftingStationScreen::new);
-    MenuScreens.register(TinkerTables.tinkerStationContainer.get(), TinkerStationScreen::new);
-    MenuScreens.register(TinkerTables.partBuilderContainer.get(), PartBuilderScreen::new);
-    MenuScreens.register(TinkerTables.modifierWorktableContainer.get(), ModifierWorktableScreen::new);
-    MenuScreens.register(TinkerTables.tinkerChestContainer.get(), TinkerChestScreen::new);
+  static void registerMenuScreens(final net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+    event.register(TinkerTables.craftingStationContainer.get(), CraftingStationScreen::new);
+    event.register(TinkerTables.tinkerStationContainer.get(), TinkerStationScreen::new);
+    event.register(TinkerTables.partBuilderContainer.get(), PartBuilderScreen::new);
+    event.register(TinkerTables.modifierWorktableContainer.get(), ModifierWorktableScreen::new);
+    event.register(TinkerTables.tinkerChestContainer.get(), TinkerChestScreen::new);
   }
 
   @SubscribeEvent

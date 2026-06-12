@@ -23,6 +23,9 @@ import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 
 public class StrongBonesModifier extends NoLevelsModifier {
+  /** Cure for the strong bones effect, formerly cured by the helmet item */
+  private static final net.neoforged.neoforge.common.EffectCure STRONG_BONES_CURE = net.neoforged.neoforge.common.EffectCure.get("tconstruct_strong_bones");
+
   /** Key for modifiers that are boosted by drinking milk */
   public static final TinkerDataKey<Integer> CALCIFIABLE = TConstruct.createKey("calcifable");
   /** Module to add to any calcifiable modifiers */
@@ -46,8 +49,8 @@ public class StrongBonesModifier extends NoLevelsModifier {
     boolean didSomething = false;
     if (ModifierUtil.getModifierLevel(helmet, TinkerModifiers.strongBones.getId()) > 0) {
       MobEffectInstance effect = new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, duration);
-      effect.getCurativeItems().clear();
-      effect.getCurativeItems().add(new ItemStack(helmet.getItem()));
+      effect.getCures().clear();
+      effect.getCures().add(STRONG_BONES_CURE);
       // on simulate, don't apply the effect, just ask if we can apply
       didSomething = action.execute() ? living.addEffect(effect) : living.canBeAffected(effect);
       // quick exit on simulate: no more information needed
@@ -56,7 +59,7 @@ public class StrongBonesModifier extends NoLevelsModifier {
       }
     }
     if (ArmorLevelModule.getLevel(living, CALCIFIABLE) > 0) {
-      MobEffectInstance effect = new MobEffectInstance(TinkerModifiers.calcifiedEffect.get(), duration, 0);
+      MobEffectInstance effect = new MobEffectInstance(TinkerModifiers.calcifiedEffect.get().holder(), duration, 0);
       didSomething |= action.execute() ? living.addEffect(effect) : living.canBeAffected(effect);
     }
     return didSomething;

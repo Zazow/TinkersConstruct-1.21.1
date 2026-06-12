@@ -20,6 +20,9 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 /** @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.combat.MobEffectModule.ArmorCounter} and {@link slimeknights.tconstruct.tools.modules.ClearEffectOnUnequipModule} */
 @Deprecated(forRemoval = true)
 public class RevengeModifier extends NoLevelsModifier implements EquipmentChangeModifierHook, OnAttackedModifierHook {
+  /** Cure for the revenge effect, formerly cured by the helmet item */
+  private static final net.neoforged.neoforge.common.EffectCure REVENGE_CURE = net.neoforged.neoforge.common.EffectCure.get("tconstruct_revenge");
+
   @Override
   protected void registerHooks(Builder hookBuilder) {
     hookBuilder.addHook(this, ModifierHooks.EQUIPMENT_CHANGE, ModifierHooks.ON_ATTACKED);
@@ -32,8 +35,8 @@ public class RevengeModifier extends NoLevelsModifier implements EquipmentChange
     LivingEntity living = context.getEntity();
     if (trueSource != null && trueSource != living) { // no making yourself mad with slurping or self-destruct or alike
       MobEffectInstance effect = new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300);
-      effect.getCurativeItems().clear();
-      effect.getCurativeItems().add(new ItemStack(living.getItemBySlot(slotType).getItem()));
+      effect.getCures().clear();
+      effect.getCures().add(REVENGE_CURE);
       living.addEffect(effect);
     }
   }
@@ -44,7 +47,7 @@ public class RevengeModifier extends NoLevelsModifier implements EquipmentChange
       IToolStackView replacement = context.getReplacementTool();
       if (replacement == null || replacement.getModifierLevel(this) == 0) {
         // cure effects using the helmet
-        context.getEntity().curePotionEffects(new ItemStack(tool.getItem()));
+        context.getEntity().removeEffectsCuredBy(REVENGE_CURE);
       }
     }
   }
