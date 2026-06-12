@@ -5,7 +5,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ToolActions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import slimeknights.mantle.data.predicate.block.BlockPredicate;
@@ -48,8 +48,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 class UpdateToolDefinitionDataPacketTest extends BaseMcTest {
-  private static final ResourceLocation EMPTY_ID = new ResourceLocation("test", "empty");
-  private static final ResourceLocation FILLED_ID = new ResourceLocation("test", "filled");
+  private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath("test", "empty");
+  private static final ResourceLocation FILLED_ID = ResourceLocation.fromNamespaceAndPath("test", "filled");
 
   @BeforeAll
   static void initialize() {
