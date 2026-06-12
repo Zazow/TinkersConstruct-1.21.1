@@ -53,6 +53,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import slimeknights.tconstruct.common.registration.TinkerDataComponents;
 
 /** Helper functions for adding tooltips to tools */
 public class TooltipUtil {
@@ -97,26 +98,28 @@ public class TooltipUtil {
    * @return  True if marked display
    */
   public static boolean isDisplay(ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = stack.get(TinkerDataComponents.TOOL_DATA.get());
     return nbt != null && nbt.getBoolean(KEY_DISPLAY);
   }
 
   /** Sets the tool name in a way that will not be italic */
   public static void setDisplayName(ItemStack tool, String name) {
     if (name.isEmpty()) {
-      CompoundTag tag = tool.getTag();
+      CompoundTag tag = tool.get(TinkerDataComponents.TOOL_DATA.get());
       if (tag != null) {
         tag.remove(KEY_NAME);
       }
     } else {
-      tool.getOrCreateTag().putString(KEY_NAME, name);
+      CompoundTag tag = tool.getOrDefault(TinkerDataComponents.TOOL_DATA.get(), new CompoundTag()).copy();
+      tag.putString(KEY_NAME, name);
+      tool.set(TinkerDataComponents.TOOL_DATA.get(), tag);
       tool.resetHoverName();
     }
   }
 
   /** Gets the display name from the given tool */
   public static String getDisplayName(ItemStack tool) {
-    CompoundTag tag = tool.getTag();
+    CompoundTag tag = tool.get(TinkerDataComponents.TOOL_DATA.get());
     if (tag != null) {
       return tag.getString(KEY_NAME);
     }
@@ -170,7 +173,7 @@ public class TooltipUtil {
     } else if (!ToolStack.isInitialized(stack)) {
       tooltip.add(UNINITIALIZED);
       if (definition.hasMaterials()) {
-        CompoundTag nbt = stack.getTag();
+        CompoundTag nbt = stack.get(TinkerDataComponents.TOOL_DATA.get());
         if (nbt == null || !nbt.contains(ToolStack.TAG_MATERIALS, Tag.TAG_LIST)) {
           tooltip.add(RANDOM_MATERIALS);
         }
@@ -216,7 +219,7 @@ public class TooltipUtil {
       }
     }
     if (!stack.isEmpty()) {
-      CompoundTag tag = stack.getTag();
+      CompoundTag tag = stack.get(TinkerDataComponents.TOOL_DATA.get());
       if (tag != null && tag.contains("Enchantments", Tag.TAG_LIST)) {
         ListTag enchantments = tag.getList("Enchantments", Tag.TAG_COMPOUND);
         for (int i = 0; i < enchantments.size(); ++i) {

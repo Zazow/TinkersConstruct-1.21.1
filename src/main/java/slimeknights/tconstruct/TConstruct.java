@@ -38,6 +38,7 @@ import slimeknights.tconstruct.common.data.tags.ItemTagProvider;
 import slimeknights.tconstruct.common.data.tags.MenuTypeTagProvider;
 import slimeknights.tconstruct.common.data.tags.PotionTagProvider;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
+import slimeknights.tconstruct.common.registration.TinkerDataComponents;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.library.TinkerItemDisplays;
@@ -119,6 +120,7 @@ public class TConstruct {
 
     // init deferred registers
     TinkerModule.initRegisters();
+    TinkerDataComponents.register(bus);
     TinkerNetwork.setup();
     TinkerTags.init();
     // init client logic

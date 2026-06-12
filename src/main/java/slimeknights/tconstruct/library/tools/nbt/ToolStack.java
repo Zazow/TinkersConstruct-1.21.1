@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.registration.TinkerDataComponents;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
@@ -150,16 +151,13 @@ public class ToolStack implements IToolStackView {
     ToolDefinition definition = item instanceof IModifiable mod
                                 ? mod.getToolDefinition()
                                 : ToolDefinition.EMPTY;
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = stack.get(TinkerDataComponents.TOOL_DATA.get());
     if (nbt == null) {
       nbt = new CompoundTag();
       if (!copyNbt) {
         // only a wrongly made tool will have an empty definition. check preferred to a tag check as tags may not be loaded when this is first called
         if (definition != ToolDefinition.EMPTY) {
-          // bypass the setter as vanilla insists on setting damage values there, along with verifying the tag
-          // both are things we will do later, doing so now causes us to recursively call this method (though not infinite)
-          stack.tag = nbt;
-          // no need to set the damage value, if the tool wanted it set the stack would have had a tag already
+          stack.set(TinkerDataComponents.TOOL_DATA.get(), nbt);
         } else {
           switch (Config.COMMON.logInvalidToolStack.get()) {
             case STACKTRACE ->
@@ -171,6 +169,11 @@ public class ToolStack implements IToolStackView {
       }
     } else if (copyNbt) {
       nbt = nbt.copy();
+    } else {
+      // components are shared between copied stacks, so bind a private copy to this stack before
+      // mutating; later in-place writes flow through the bound instance
+      nbt = nbt.copy();
+      stack.set(TinkerDataComponents.TOOL_DATA.get(), nbt);
     }
     return from(item, definition, nbt);
   }
@@ -245,11 +248,13 @@ public class ToolStack implements IToolStackView {
   /** Updates the tool stack instance to match the given item stack */
   @Internal
   public void refreshTag(ItemStack stack) {
-    CompoundTag tag = stack.getTag();
+    CompoundTag tag = stack.get(TinkerDataComponents.TOOL_DATA.get());
     if (tag == null) {
       tag = new CompoundTag();
-      stack.setTag(tag);
+    } else {
+      tag = tag.copy();
     }
+    stack.set(TinkerDataComponents.TOOL_DATA.get(), tag);
     this.nbt = tag;
     clearCache();
   }
@@ -257,9 +262,8 @@ public class ToolStack implements IToolStackView {
   /** Creates an item stack from this tool stack */
   public ItemStack createStack(int size) {
     ItemStack stack = new ItemStack(item, size);
-    // set the raw tag to avoid going through verifyTagAfterLoad and rebuilding stats again
-    stack.tag = nbt;
-    // damage value is already enforced via the stack creation above
+    // copy so a detached tool stack does not share its mutable tag with the created stack
+    stack.set(TinkerDataComponents.TOOL_DATA.get(), nbt.copy());
     return stack;
   }
 
@@ -287,17 +291,13 @@ public class ToolStack implements IToolStackView {
     if (stack.getItem() != item) {
       throw new IllegalArgumentException("Wrong item in stack");
     }
-    // set the raw tag to avoid going through verifyTagAfterLoad and rebuilding stats again
-    // TODO: is there any reason we copy NBT here? might be worth never copying
-    if (copyNBT) {
-      stack.tag = nbt.copy();
-    } else {
-      stack.tag = nbt;
+    // always copy: component values must not be shared between a detached tool stack and a live stack
+    CompoundTag tag = copyNBT ? nbt.copy() : nbt;
+    // ensure the damage value is set on the stack for the sake of stacking
+    if (!tag.contains(TAG_DAMAGE, Tag.TAG_ANY_NUMERIC) && stack.getItem().isDamageable(stack)) {
+      tag.putInt(TAG_DAMAGE, 0);
     }
-    // ensure the damage value is set on the stack for the sake of stacking, since bypassing the vanilla setter skips that
-    if (!stack.tag.contains(TAG_DAMAGE, Tag.TAG_ANY_NUMERIC) && stack.getItem().isDamageable(stack)) {
-      stack.tag.putInt(TAG_DAMAGE, 0);
-    }
+    stack.set(TinkerDataComponents.TOOL_DATA.get(), tag);
     return stack;
   }
 
@@ -326,7 +326,7 @@ public class ToolStack implements IToolStackView {
   public boolean isSameStack(ItemStack stack) {
     // tool stacks share NBT with their stack instance unless copied so changes are mirrored
     // item check allows empty as empty stacks change their item to air. This won't false positive with ItemStack#EMPTY as the NBT won't match.
-    return nbt == stack.getTag() && (stack.isEmpty() || stack.getItem() == item);
+    return nbt == stack.get(TinkerDataComponents.TOOL_DATA.get()) && (stack.isEmpty() || stack.getItem() == item);
   }
 
 
@@ -786,7 +786,7 @@ public class ToolStack implements IToolStackView {
    * @return  True if initialized
    */
   public static boolean isInitialized(ItemStack stack) {
-    CompoundTag tag = stack.getTag();
+    CompoundTag tag = stack.get(TinkerDataComponents.TOOL_DATA.get());
     return tag != null && isInitialized(tag);
   }
 
@@ -819,7 +819,7 @@ public class ToolStack implements IToolStackView {
     if (!toolDefinition.isDataLoaded()) {
       return;
     }
-    CompoundTag tag = stack.getTag();
+    CompoundTag tag = stack.get(TinkerDataComponents.TOOL_DATA.get());
     // already initialized? nothing to do
     if (tag != null && isInitialized(tag)) {
       return;

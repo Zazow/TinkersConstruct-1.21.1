@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import slimeknights.tconstruct.common.registration.TinkerDataComponents;
 
 /**
  * Similar to {@link slimeknights.tconstruct.library.tools.nbt.MaterialNBT}, but does not check materials against the registry.
@@ -110,7 +111,7 @@ public class MaterialIdNBT {
    * @return  MaterialNBT instance
    */
   public static MaterialIdNBT from(ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = stack.get(TinkerDataComponents.TOOL_DATA.get());
     if (nbt != null) {
       return readFromNBT(nbt.getList(ToolStack.TAG_MATERIALS, Tag.TAG_STRING));
     }
@@ -119,7 +120,9 @@ public class MaterialIdNBT {
 
   /** Writes this material list to the given stack */
   public ItemStack updateStack(ItemStack stack) {
-    stack.getOrCreateTag().put(ToolStack.TAG_MATERIALS, serializeToNBT());
+    CompoundTag tag = stack.getOrDefault(TinkerDataComponents.TOOL_DATA.get(), new CompoundTag()).copy();
+    tag.put(ToolStack.TAG_MATERIALS, serializeToNBT());
+    stack.set(TinkerDataComponents.TOOL_DATA.get(), tag);
     return stack;
   }
 
