@@ -30,7 +30,7 @@ class StationSlotLayoutTest extends BaseMcTest {
     ItemStack[] stacks = ingredient.getItems();
     assertThat(stacks).hasSize(1);
     assertThat(stacks[0].getItem()).isEqualTo(Items.BOOK);
-    assertThat(stacks[0].getTag()).isNull();
+    assertThat(stacks[0].getComponentsPatch().isEmpty()).isTrue();
   }
 
   @Test

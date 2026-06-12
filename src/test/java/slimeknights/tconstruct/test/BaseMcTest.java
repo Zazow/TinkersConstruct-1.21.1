@@ -10,7 +10,8 @@ public class BaseMcTest {
   @SuppressWarnings({"ResultOfMethodCallIgnored", "unused"})
   @BeforeAll
   static void setUpRegistries() {
-    SharedConstants.setVersion(TestWorldVersion.INSTANCE);
+    // when running through the FML JUnit harness the version is already detected, setting ours would throw
+    SharedConstants.tryDetectVersion();
     Bootstrap.bootStrap();
     ModLoadingContext.get().setActiveContainer(new TestModContainer(TestModInfo.INSTANCE));
   }

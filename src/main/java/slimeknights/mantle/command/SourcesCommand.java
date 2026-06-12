@@ -58,7 +58,7 @@ public class SourcesCommand {
     }
     // print all the packs its found in
     context.getSource().sendSuccess(() -> {
-      MutableComponent component = Component.translatable("command.mantle.sources.success", path);
+      MutableComponent component = Component.translatable("command.mantle.sources.success", String.valueOf(path));
       for (String pack : packs) {
         component = component.append(Component.literal("\n* " + (pack.isEmpty() ? "<unnamed>" : pack)));
       }

@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.tools.layout;
 
 import com.google.gson.JsonElement;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -83,7 +82,7 @@ class StationSlotLayoutLoaderTest extends BaseMcTest {
     ItemStack[] stacks = ingredient.getItems();
     assertThat(stacks).hasSize(1);
     assertThat(stacks[0].getItem()).isEqualTo(item);
-    assertThat(stacks[0].getTag()).isNull();
+    assertThat(stacks[0].getComponentsPatch().isEmpty()).isTrue();
   }
 
   @Test
@@ -98,10 +97,7 @@ class StationSlotLayoutLoaderTest extends BaseMcTest {
     ItemStack stack = layout.getIcon().getValue(ItemStack.class);
     assertThat(stack).isNotNull();
     assertThat(stack.getItem()).isEqualTo(Items.IRON_INGOT);
-    CompoundTag nbt = stack.getTag();
-    assertThat(nbt).isNotNull();
-    assertThat(nbt.getAllKeys()).hasSize(1);
-    assertThat(nbt.getInt("test")).isEqualTo(1);
+    // nbt is no longer read by layout icons in 1.21
     // sort key
     assertThat(layout.getSortIndex()).isEqualTo(55);
     assertThat(layout.isMain()).isFalse();

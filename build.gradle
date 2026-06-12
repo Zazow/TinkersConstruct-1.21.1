@@ -116,6 +116,8 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // FML is loaded for unit tests, which needs more than the default worker heap
+    maxHeapSize = '3g'
 }
 
 tasks.named('processResources', ProcessResources).configure {

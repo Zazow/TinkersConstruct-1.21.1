@@ -2,8 +2,13 @@ package slimeknights.tconstruct.test;
 
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import slimeknights.tconstruct.common.registration.TinkerDataComponents;
+
+import javax.annotation.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionData;
@@ -28,6 +33,22 @@ public class TestHelper {
     ((MappedRegistry<? super T>)registry).unfreeze();
     Registry.register(registry, id, value);
     return value;
+  }
+
+  /** Gets the tool data tag from a stack, the 1.21 replacement for {@code ItemStack#getTag} on tools */
+  @Nullable
+  public static CompoundTag getToolData(ItemStack stack) {
+    return stack.get(TinkerDataComponents.TOOL_DATA.get());
+  }
+
+  /** Gets or creates the tool data tag on a stack, the 1.21 replacement for {@code ItemStack#getOrCreateTag} on tools */
+  public static CompoundTag getOrCreateToolData(ItemStack stack) {
+    CompoundTag tag = stack.get(TinkerDataComponents.TOOL_DATA.get());
+    if (tag == null) {
+      tag = new CompoundTag();
+      stack.set(TinkerDataComponents.TOOL_DATA.get(), tag);
+    }
+    return tag;
   }
 
   /** Helper to fetch traits from the trait hook */
