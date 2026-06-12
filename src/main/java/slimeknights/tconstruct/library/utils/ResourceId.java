@@ -6,25 +6,89 @@ import javax.annotation.Nullable;
 import java.util.function.BiFunction;
 
 /**
- * Helper for use with our extensions of resource location for some type safety in IDs.
- * Note we left {@link ResourceLocation#withPath(String)} and alike as returning {@link ResourceLocation} as there is not much use extending an ID.
+ * Helper for type safe IDs. Formerly extended {@link ResourceLocation}, but that class is final as
+ * of 1.21, so this wraps instead.
+ *
+ * <p>Equality is intentionally asymmetric for migration: a ResourceId equals both other ResourceIds
+ * and plain {@link ResourceLocation}s with the same namespace and path, and hashes like a
+ * ResourceLocation. That keeps {@code Map<ResourceLocation, V>} lookups using a ResourceId query
+ * working as they did when this was a subclass. The reverse direction (querying a ResourceId-keyed
+ * map with a plain ResourceLocation) no longer matches; use {@link #getId()} at such boundaries.
  * @see IdParser
  */
-public abstract class ResourceId extends ResourceLocation {
-  protected ResourceId(String namespace, String path, @Nullable Dummy pDummy) {
-    super(namespace, path, pDummy);
+public abstract class ResourceId implements Comparable<ResourceId> {
+  /** Marker for the legacy validation-skipping constructor */
+  protected static final class Dummy {}
+
+  private final ResourceLocation location;
+
+  protected ResourceId(String namespace, String path, @Nullable Dummy dummy) {
+    this.location = ResourceLocation.fromNamespaceAndPath(namespace, path);
   }
 
   public ResourceId(ResourceLocation location) {
-    this(location.getNamespace(), location.getPath(), null);
+    this.location = location;
   }
 
   public ResourceId(String namespace, String path) {
-    super(namespace, path);
+    this.location = ResourceLocation.fromNamespaceAndPath(namespace, path);
   }
 
   public ResourceId(String location) {
-    super(location);
+    this.location = ResourceLocation.parse(location);
+  }
+
+  /** Gets this ID as a plain resource location */
+  public ResourceLocation getId() {
+    return location;
+  }
+
+  public String getNamespace() {
+    return location.getNamespace();
+  }
+
+  public String getPath() {
+    return location.getPath();
+  }
+
+  /* Returning plain locations from with* matches the old behavior, there is little use extending an ID */
+
+  public ResourceLocation withPath(String path) {
+    return location.withPath(path);
+  }
+
+  public ResourceLocation withPrefix(String prefix) {
+    return location.withPrefix(prefix);
+  }
+
+  public ResourceLocation withSuffix(String suffix) {
+    return location.withSuffix(suffix);
+  }
+
+  @Override
+  public String toString() {
+    return location.toString();
+  }
+
+  @Override
+  public boolean equals(Object obj) {
+    if (obj == this) {
+      return true;
+    }
+    if (obj instanceof ResourceId other) {
+      return location.equals(other.location);
+    }
+    return obj instanceof ResourceLocation other && location.equals(other);
+  }
+
+  @Override
+  public int hashCode() {
+    return location.hashCode();
+  }
+
+  @Override
+  public int compareTo(ResourceId other) {
+    return location.compareTo(other.location);
   }
 
 
@@ -36,9 +100,9 @@ public abstract class ResourceId extends ResourceLocation {
    * @return  ID, or null if invalid
    */
   @Nullable
-  protected static <T extends ResourceLocation> T tryParse(String string, BiFunction<String,String,T> constructor) {
-    String[] parts = decompose(string, ':');
-    return tryBuild(parts[0], parts[1], constructor);
+  protected static <T extends ResourceId> T tryParse(String string, BiFunction<String,String,T> constructor) {
+    ResourceLocation location = ResourceLocation.tryParse(string);
+    return location == null ? null : constructor.apply(location.getNamespace(), location.getPath());
   }
 
   /**
@@ -48,10 +112,8 @@ public abstract class ResourceId extends ResourceLocation {
    * @return  ID, or null if invalid
    */
   @Nullable
-  protected static <T extends ResourceLocation> T tryBuild(String namespace, String path, BiFunction<String,String,T> constructor) {
-    if (isValidNamespace(namespace) && isValidPath(path)) {
-      return constructor.apply(namespace, path);
-    }
-    return null;
+  protected static <T extends ResourceId> T tryBuild(String namespace, String path, BiFunction<String,String,T> constructor) {
+    ResourceLocation location = ResourceLocation.tryBuild(namespace, path);
+    return location == null ? null : constructor.apply(namespace, path);
   }
 }
