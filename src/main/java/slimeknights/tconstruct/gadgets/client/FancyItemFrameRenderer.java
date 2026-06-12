@@ -22,17 +22,17 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.Event.Result;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.gadgets.entity.FancyItemFrameEntity;
-import slimeknights.tconstruct.gadgets.entity.FrameType;
+import slimeknights.tconstruct.gadgets.entity.AdvancementType;
 
 import java.util.EnumMap;
 import java.util.Map;
 
 public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends ItemFrameRenderer<T> {
-  public static final Map<FrameType, ResourceLocation> LOCATIONS_MODEL = new EnumMap<>(FrameType.class);
-  public static final Map<FrameType, ResourceLocation> LOCATIONS_MODEL_MAP = new EnumMap<>(FrameType.class);
+  public static final Map<AdvancementType, ResourceLocation> LOCATIONS_MODEL = new EnumMap<>(AdvancementType.class);
+  public static final Map<AdvancementType, ResourceLocation> LOCATIONS_MODEL_MAP = new EnumMap<>(AdvancementType.class);
   static {
-    for (FrameType type : FrameType.values()) {
-      String name = type == FrameType.REVERSED_GOLD ? FrameType.GOLD.getSerializedName() : type.getSerializedName();
+    for (AdvancementType type : AdvancementType.values()) {
+      String name = type == AdvancementType.REVERSED_GOLD ? AdvancementType.GOLD.getSerializedName() : type.getSerializedName();
       LOCATIONS_MODEL.put(type, TConstruct.getResource("block/frame/" + name));
       LOCATIONS_MODEL_MAP.put(type, TConstruct.getResource("block/frame/" + name + "_map"));
     }
@@ -45,14 +45,14 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
   @Override
   protected int getBlockLightLevel(T frame, BlockPos pPos) {
     int baseLight = super.getBlockLightLevel(frame, pPos);
-    return frame.getFrameType() == FrameType.MANYULLYN ? Math.max(7, baseLight) : baseLight;
+    return frame.getFrameType() == AdvancementType.MANYULLYN ? Math.max(7, baseLight) : baseLight;
   }
 
   @SuppressWarnings({"UnstableApiUsage", "deprecation"})  // no thanks forge, I'm matching vanilla behavior so I'll call the methods there
   // seriously forge, how am I supposed to implement something like vanilla if I cannot create events?
   @Override
   public void render(T frame, float entityYaw, float partialTicks, PoseStack matrices, MultiBufferSource bufferIn, int packedLight) {
-    FrameType frameType = frame.getFrameType();
+    AdvancementType frameType = frame.getFrameType();
 
     // base entity rendering logic, since calling super gives us the item frame renderer that we are replacing
     RenderNameTagEvent renderNameplate = new RenderNameTagEvent(frame, frame.getDisplayName(), this, matrices, bufferIn, packedLight, partialTicks);
@@ -73,7 +73,7 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     ItemStack stack = frame.getItem();
     boolean isMap = !stack.isEmpty() && stack.getItem() instanceof MapItem;
     // clear does not render the frame if filled
-    boolean frameVisible = !frame.isInvisible() && (frameType != FrameType.CLEAR || stack.isEmpty());
+    boolean frameVisible = !frame.isInvisible() && (frameType != AdvancementType.CLEAR || stack.isEmpty());
     if (frameVisible) {
       matrices.pushPose();
       matrices.translate(-0.5D, -0.5D, -0.5D);
@@ -107,14 +107,14 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         if (mapdata != null) {
           matrices.scale(0.0078125F, 0.0078125F, 0.0078125F);
           matrices.translate(-64.0D, -64.0D, -1.0D);
-          int light = frameType == FrameType.MANYULLYN ? 0x00F000F0 : packedLight;
+          int light = frameType == AdvancementType.MANYULLYN ? 0x00F000F0 : packedLight;
           Integer mapId = MapItem.getMapId(stack);
           assert mapId != null;
           Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId, mapdata, true, light);
         } else {
-          float scale = frameType == FrameType.CLEAR ? 0.75f : 0.5f;
+          float scale = frameType == AdvancementType.CLEAR ? 0.75f : 0.5f;
           matrices.scale(scale, scale, scale);
-          int light = frameType == FrameType.MANYULLYN ? 0x00F000F0 : packedLight;
+          int light = frameType == AdvancementType.MANYULLYN ? 0x00F000F0 : packedLight;
           this.itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, bufferIn, frame.level(), frame.getId());
         }
       }

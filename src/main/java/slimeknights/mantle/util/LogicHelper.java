@@ -1,6 +1,6 @@
 package slimeknights.mantle.util;
 
-import net.neoforged.neoforge.common.util.LazyOptional;
+import slimeknights.mantle.util.LazyOptional;
 
 import javax.annotation.Nullable;
 import java.util.List;

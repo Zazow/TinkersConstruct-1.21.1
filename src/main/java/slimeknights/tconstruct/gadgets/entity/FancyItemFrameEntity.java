@@ -38,7 +38,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     super(type, level);
   }
 
-  public FancyItemFrameEntity(Level levelIn, BlockPos blockPos, Direction face, FrameType variant) {
+  public FancyItemFrameEntity(Level levelIn, BlockPos blockPos, Direction face, AdvancementType variant) {
     super(TinkerGadgets.itemFrameEntity.get(), levelIn);
     this.pos = blockPos;
     this.setDirection(face);
@@ -47,7 +47,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
 
   /** Quick helper as two types spin */
   private static boolean doesRotate(int type) {
-    return type == FrameType.GOLD.getId() || type == FrameType.REVERSED_GOLD.getId() || type == FrameType.DIAMOND.getId();
+    return type == AdvancementType.GOLD.getId() || type == AdvancementType.REVERSED_GOLD.getId() || type == AdvancementType.DIAMOND.getId();
   }
 
   /** Resets the rotation timer to 0 */
@@ -57,7 +57,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
 
   @Override
   public InteractionResult interact(Player player, InteractionHand hand) {
-    if (!player.isShiftKeyDown() && getFrameId() == FrameType.CLEAR.getId() && !getItem().isEmpty()) {
+    if (!player.isShiftKeyDown() && getFrameId() == AdvancementType.CLEAR.getId() && !getItem().isEmpty()) {
       BlockPos behind = blockPosition().relative(direction.getOpposite());
       Level level = level();
       BlockState state = level.getBlockState(behind);
@@ -77,7 +77,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     // diamond spins on both sides
     int frameId = getFrameId();
     Level level = level();
-    if (frameId == FrameType.DIAMOND.getId()) {
+    if (frameId == AdvancementType.DIAMOND.getId()) {
       rotationTimer++;
       // diamond winds down every 30 seconds, but does not go past 0, makes a full timer 3:30
       if (rotationTimer >= 300) {
@@ -98,7 +98,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
         if (rotationTimer >= 20) {
           rotationTimer = 0;
           int curRotation = getRotation();
-          if (frameId == FrameType.REVERSED_GOLD.getId()) {
+          if (frameId == AdvancementType.REVERSED_GOLD.getId()) {
             // modulo is not positive bounded, so we have to manually ensure positive
             curRotation -= 1;
             if (curRotation == -1) {
@@ -135,9 +135,9 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     this.rotationTimer = 0;
     // diamond, manyullyn, and netherite goes 0-8 rotation
     int id = getFrameId();
-    if (FrameType.hasMoreRotations(id)) {
+    if (AdvancementType.hasMoreRotations(id)) {
       // diamond caps at 16, while the others circle around
-      if (id == FrameType.DIAMOND.getId()) {
+      if (id == AdvancementType.DIAMOND.getId()) {
         if (!level().isClientSide && updateComparator) {
           // play a sound as diamond is special
           this.playSound(Sounds.ITEM_FRAME_CLICK.getSound(), 1.0f, 1.0f);
@@ -161,8 +161,8 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
   }
 
   /** Gets the frame type */
-  public FrameType getFrameType() {
-    return FrameType.byId(this.getFrameId());
+  public AdvancementType getFrameType() {
+    return AdvancementType.byId(this.getFrameId());
   }
 
   /** Gets the frame type */
@@ -192,12 +192,12 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
 
   @Override
   public boolean fireImmune() {
-    return super.fireImmune() || getFrameId() == FrameType.NETHERITE.getId();
+    return super.fireImmune() || getFrameId() == AdvancementType.NETHERITE.getId();
   }
 
   @Override
   public boolean ignoreExplosion() {
-    return super.ignoreExplosion() || getFrameId() == FrameType.NETHERITE.getId();
+    return super.ignoreExplosion() || getFrameId() == AdvancementType.NETHERITE.getId();
   }
 
   @Override
@@ -207,7 +207,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     }
     int rotation = getRotation();
     // seems more useful to have 16 unique rotation values than 15 unique values plus 1 for empty
-    if (FrameType.hasMoreRotations(getFrameId())) {
+    if (AdvancementType.hasMoreRotations(getFrameId())) {
       return rotation;
     }
     return rotation % 8 + 1;
