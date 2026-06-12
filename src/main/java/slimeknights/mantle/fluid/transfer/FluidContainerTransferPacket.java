@@ -3,7 +3,7 @@ package slimeknights.mantle.fluid.transfer;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.network.NetworkEvent.Context;
+import slimeknights.mantle.network.NetworkEvent.Context;
 import net.minecraft.core.registries.BuiltInRegistries;
 import slimeknights.mantle.network.packet.IThreadsafePacket;
 

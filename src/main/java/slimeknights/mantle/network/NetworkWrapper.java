@@ -2,37 +2,57 @@ package slimeknights.mantle.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.network.NetworkDirection;
-import net.neoforged.neoforge.network.NetworkEvent;
-import net.neoforged.neoforge.network.NetworkRegistry;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.simple.SimpleChannel;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.network.packet.ISimplePacket;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * A small network implementation/wrapper using AbstractPackets instead of IMessages.
+ * A small network implementation/wrapper, ported from Forge's SimpleChannel to NeoForge's payload
+ * system. The whole channel registers a single payload type; individual packets are dispatched by
+ * their registration index, preserving SimpleChannel semantics (and registration-order sensitivity).
  * Instantiate in your mod class and register your packets accordingly.
  */
 @SuppressWarnings({"unused", "WeakerAccess"})
 public class NetworkWrapper {
-  /** Network instance */
-  public final SimpleChannel network;
-  private int id = 0;
+  /** All wrappers created so far, flushed into the payload registrar when the event fires */
+  private static final List<NetworkWrapper> ALL_WRAPPERS = new ArrayList<>();
+
+  private record PacketDef<MSG>(Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer) {}
+
+  /** Payload carrying any of this channel's packets plus the index needed to decode it */
+  private record ChannelPayload(NetworkWrapper wrapper, Object packet) implements CustomPacketPayload {
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+      return wrapper.type;
+    }
+  }
+
+  private final List<PacketDef<?>> packets = new ArrayList<>();
+  private final Map<Class<?>, Integer> classToIndex = new HashMap<>();
+  private final CustomPacketPayload.Type<ChannelPayload> type;
+  private final String version;
 
   /**
    * Creates a new network wrapper
@@ -45,12 +65,53 @@ public class NetworkWrapper {
   }
 
   public NetworkWrapper(ResourceLocation channelName, String version) {
-    this.network = NetworkRegistry.ChannelBuilder
-      .named(channelName)
-      .clientAcceptedVersions(version::equals)
-      .serverAcceptedVersions(version::equals)
-      .networkProtocolVersion(() -> version)
-      .simpleChannel();
+    this.type = new CustomPacketPayload.Type<>(channelName);
+    this.version = version;
+    synchronized (ALL_WRAPPERS) {
+      ALL_WRAPPERS.add(this);
+    }
+  }
+
+  /** Registers every channel with the payload registrar; hooked to the mod bus by Mantle */
+  public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+    synchronized (ALL_WRAPPERS) {
+      for (NetworkWrapper wrapper : ALL_WRAPPERS) {
+        PayloadRegistrar registrar = event.registrar(wrapper.version);
+        registrar.playBidirectional(
+          wrapper.type,
+          StreamCodec.of(wrapper::encode, wrapper::decode),
+          (payload, context) -> wrapper.handle(payload.packet(), () -> new NetworkEvent.Context(context)));
+      }
+    }
+  }
+
+  private void encode(RegistryFriendlyByteBuf buffer, ChannelPayload payload) {
+    Object packet = payload.packet();
+    Integer index = classToIndex.get(packet.getClass());
+    if (index == null) {
+      throw new IllegalArgumentException("Packet " + packet.getClass().getName() + " is not registered to channel " + type.id());
+    }
+    buffer.writeVarInt(index);
+    encodeUnchecked(packets.get(index), packet, buffer);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static <MSG> void encodeUnchecked(PacketDef<MSG> def, Object packet, FriendlyByteBuf buffer) {
+    def.encoder().accept((MSG) packet, buffer);
+  }
+
+  private ChannelPayload decode(RegistryFriendlyByteBuf buffer) {
+    int index = buffer.readVarInt();
+    if (index < 0 || index >= packets.size()) {
+      throw new IllegalArgumentException("Unknown packet index " + index + " on channel " + type.id());
+    }
+    return new ChannelPayload(this, packets.get(index).decoder().apply(buffer));
+  }
+
+  @SuppressWarnings("unchecked")
+  private <MSG> void handle(Object packet, Supplier<NetworkEvent.Context> context) {
+    PacketDef<MSG> def = (PacketDef<MSG>) packets.get(classToIndex.get(packet.getClass()));
+    def.consumer().accept((MSG) packet, context);
   }
 
   /**
@@ -69,28 +130,21 @@ public class NetworkWrapper {
    * @param encoder    Encodes a packet to the buffer
    * @param decoder    Packet decoder, typically the constructor
    * @param consumer   Logic to handle a packet
-   * @param direction  Network direction for validation. Pass null for no direction
+   * @param direction  Unused, the payload system validates per payload type rather than per message
    * @param <MSG>  Packet class type
    */
-  public <MSG> void registerPacket(Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG,Supplier<NetworkEvent.Context>> consumer, @Nullable NetworkDirection direction) {
+  public <MSG> void registerPacket(Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer, @Nullable NetworkDirection direction) {
     registerPacketNoLogger(clazz, encoder, wrapLogger(clazz, decoder), consumer, direction);
   }
 
-  /**
-   * Registers a new packet without the automatic logging if the decoder fails
-   * @param clazz      Packet class
-   * @param encoder    Encodes a packet to the buffer
-   * @param decoder    Packet decoder, typically the constructor
-   * @param consumer   Logic to handle a packet
-   * @param direction  Network direction for validation. Pass null for no direction
-   * @param <MSG>  Packet class type
-   */
-  public <MSG> void registerPacketNoLogger(Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG,Supplier<NetworkEvent.Context>> consumer, @Nullable NetworkDirection direction) {
-    this.network.registerMessage(this.id++, clazz, encoder, decoder, consumer, Optional.ofNullable(direction));
+  /** Registers a new packet without the automatic logging if the decoder fails */
+  public <MSG> void registerPacketNoLogger(Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer, @Nullable NetworkDirection direction) {
+    classToIndex.put(clazz, packets.size());
+    packets.add(new PacketDef<>(clazz, encoder, decoder, consumer));
   }
 
   /** Wraps the given decoder function */
-  private static <MSG> Function<FriendlyByteBuf,MSG> wrapLogger(Class<MSG> clazz, Function<FriendlyByteBuf,MSG> decoder) {
+  private static <MSG> Function<FriendlyByteBuf, MSG> wrapLogger(Class<MSG> clazz, Function<FriendlyByteBuf, MSG> decoder) {
     return buffer -> {
       try {
         return decoder.apply(buffer);
@@ -104,21 +158,17 @@ public class NetworkWrapper {
 
   /* Sending packets */
 
+  /** Wraps a message in this channel's payload */
+  private ChannelPayload payload(Object msg) {
+    return new ChannelPayload(this, msg);
+  }
+
   /**
    * Sends a packet to the server
    * @param msg  Packet to send
    */
   public void sendToServer(Object msg) {
-    this.network.sendToServer(msg);
-  }
-
-  /**
-   * Sends a packet to the given packet distributor
-   * @param target   Packet target
-   * @param message  Packet to send
-   */
-  public void send(PacketDistributor.PacketTarget target, Object message) {
-    network.send(target, message);
+    PacketDistributor.sendToServer(payload(msg));
   }
 
   /**
@@ -150,7 +200,7 @@ public class NetworkWrapper {
    */
   public void sendTo(Object msg, ServerPlayer player) {
     if (!(player instanceof FakePlayer)) {
-      network.sendTo(msg, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+      PacketDistributor.sendToPlayer(player, payload(msg));
     }
   }
 
@@ -161,8 +211,7 @@ public class NetworkWrapper {
    * @param position     Position within range
    */
   public void sendToClientsAround(Object msg, ServerLevel serverWorld, BlockPos position) {
-    LevelChunk chunk = serverWorld.getChunkAt(position);
-    network.send(PacketDistributor.TRACKING_CHUNK.with(() -> chunk), msg);
+    PacketDistributor.sendToPlayersTrackingChunk(serverWorld, new ChunkPos(position), payload(msg));
   }
 
   /**
@@ -171,7 +220,7 @@ public class NetworkWrapper {
    * @param entity  Entity to check
    */
   public void sendToTrackingAndSelf(Object msg, Entity entity) {
-    this.network.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), msg);
+    PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload(msg));
   }
 
   /**
@@ -180,6 +229,6 @@ public class NetworkWrapper {
    * @param entity  Entity to check
    */
   public void sendToTracking(Object msg, Entity entity) {
-    this.network.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), msg);
+    PacketDistributor.sendToPlayersTrackingEntity(entity, payload(msg));
   }
 }
