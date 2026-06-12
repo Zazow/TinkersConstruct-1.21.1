@@ -35,6 +35,7 @@ import slimeknights.mantle.registration.object.FluidObject;
 import javax.annotation.Nullable;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Deferred register solving the nightmare that is registering fluids with Forge
@@ -47,7 +48,7 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
 
   public FluidDeferredRegister(String modID) {
     super(Registries.FLUID, modID);
-    this.fluidTypeRegister = SynchronizedDeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, modID);
+    this.fluidTypeRegister = SynchronizedDeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, modID);
     this.blockRegister = SynchronizedDeferredRegister.create(Registries.BLOCK, modID);
     this.itemRegister = SynchronizedDeferredRegister.create(Registries.ITEM, modID);
   }

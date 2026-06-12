@@ -15,8 +15,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.neoforged.neoforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import slimeknights.mantle.registration.object.RegistryObject;
 import slimeknights.mantle.registration.deferred.PotionDeferredRegister;
 import slimeknights.mantle.registration.deferred.PotionDeferredRegister.PotionType;
@@ -70,7 +69,7 @@ public class TinkerEffects extends TinkerModule {
 
   @SuppressWarnings("removal")
   public TinkerEffects() {
-    POTIONS.register(FMLJavaModLoadingContext.get().getModEventBus());
+    POTIONS.register(TConstruct.modBus);
   }
 
   @SubscribeEvent
@@ -86,7 +85,7 @@ public class TinkerEffects extends TinkerModule {
   /** Registers recipes for brewing, longer and stronger potions for the given object */
   private static void brewing(EnumObject<PotionType,Potion> potion, Potion base, Ingredient ingredient) {
     Potion normal = potion.get(PotionType.NORMAL);
-    PotionBrewing.POTION_MIXES.add(new PotionBrewing.Mix<>(ForgeRegistries.POTIONS, base, ingredient, normal));
+    PotionBrewing.POTION_MIXES.add(new PotionBrewing.Mix<>(BuiltInRegistries.POTION, base, ingredient, normal));
     Potion longer = potion.getOrNull(PotionType.LONG);
     if (longer != null) {
       PotionBrewing.addMix(normal, Items.REDSTONE, longer);

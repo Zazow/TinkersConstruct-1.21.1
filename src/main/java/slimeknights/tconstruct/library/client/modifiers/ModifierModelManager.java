@@ -5,7 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
@@ -38,9 +39,9 @@ import java.util.function.Predicate;
  * @deprecated use {@link ModifierModelMapManager}
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@Log4j2
 @Deprecated
 public class ModifierModelManager implements IEarlySafeManagerReloadListener {
+  private static final Logger log = LogManager.getLogger(ModifierModelManager.class);
   /** Modifier file to load, has merging behavior but forge prevents multiple mods from loading the same file */
   private static final String VISIBLE_MODIFIERS = "tinkering/modifiers.json";
   /** Instance of this manager */

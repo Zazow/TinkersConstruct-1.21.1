@@ -1,60 +1,34 @@
 package slimeknights.tconstruct.library;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.IForgeRegistry;
-import net.neoforged.neoforge.registries.RegisterEvent;
-import slimeknights.tconstruct.TConstruct;
+import net.neoforged.fml.common.asm.enumextension.EnumProxy;
 
-import java.util.Locale;
-
-/** Custom transform types used for tinkers item rendering */
+/**
+ * Custom transform types used for tinkers item rendering.
+ * Values are created through NeoForge's enum extension system, see META-INF/enumextensions.json.
+ */
 public class TinkerItemDisplays {
   private TinkerItemDisplays() {}
 
-  public static void init() {
-    FMLJavaModLoadingContext.get().getModEventBus().addListener(TinkerItemDisplays::registerDisplay);
-  }
+  public static void init() {}
+
+  public static final EnumProxy<ItemDisplayContext> MELTER_PROXY = new EnumProxy<>(ItemDisplayContext.class, -1, "tconstruct:melter", (String) null);
+  public static final EnumProxy<ItemDisplayContext> TABLE_PROXY = new EnumProxy<>(ItemDisplayContext.class, -1, "tconstruct:table", (String) null);
+  public static final EnumProxy<ItemDisplayContext> CASTING_TABLE_PROXY = new EnumProxy<>(ItemDisplayContext.class, -1, "tconstruct:casting_table", "FIXED");
+  public static final EnumProxy<ItemDisplayContext> CASTING_BASIN_PROXY = new EnumProxy<>(ItemDisplayContext.class, -1, "tconstruct:casting_basin", (String) null);
+  public static final EnumProxy<ItemDisplayContext> FLUID_CANNON_PROXY = new EnumProxy<>(ItemDisplayContext.class, -1, "tconstruct:fluid_cannon", "FIXED");
+  public static final EnumProxy<ItemDisplayContext> THROWN_PROXY = new EnumProxy<>(ItemDisplayContext.class, -1, "tconstruct:thrown", "FIXED");
 
   /** Used by the melter and smeltery for display of items its melting */
-  public static ItemDisplayContext MELTER = create("melter", ItemDisplayContext.NONE);
+  public static final ItemDisplayContext MELTER = MELTER_PROXY.getValue();
   /** Used by the part builder, crafting station, tinkers station, and tinker anvil */
-  public static ItemDisplayContext TABLE = create("table", ItemDisplayContext.NONE);
+  public static final ItemDisplayContext TABLE = TABLE_PROXY.getValue();
   /** Used by the casting table for item rendering */
-  public static ItemDisplayContext CASTING_TABLE = create("casting_table", ItemDisplayContext.FIXED);
+  public static final ItemDisplayContext CASTING_TABLE = CASTING_TABLE_PROXY.getValue();
   /** Used by the casting basin for item rendering */
-  public static ItemDisplayContext CASTING_BASIN = create("casting_basin", ItemDisplayContext.NONE);
+  public static final ItemDisplayContext CASTING_BASIN = CASTING_BASIN_PROXY.getValue();
   /** Used by the fluid cannon for display of the item in front */
-  public static ItemDisplayContext FLUID_CANNON = create("fluid_cannon", ItemDisplayContext.FIXED);
+  public static final ItemDisplayContext FLUID_CANNON = FLUID_CANNON_PROXY.getValue();
   /** Used by throwing to allow adjusting the tool position */
-  public static ItemDisplayContext THROWN = create("thrown", ItemDisplayContext.FIXED);
-
-  /** Creates a transform type */
-  private static ItemDisplayContext create(String name, ItemDisplayContext fallback) {
-    String key = "TCONSTRUCT_" + name.toUpperCase(Locale.ROOT);
-    if (fallback == ItemDisplayContext.NONE) {
-      return ItemDisplayContext.create(key, TConstruct.getResource(name), null);
-    }
-    return ItemDisplayContext.create(key, TConstruct.getResource(name), fallback);
-  }
-
-  /** Registers all item display types */
-  private static void registerDisplay(RegisterEvent event) {
-    if (event.getRegistryKey() == ForgeRegistries.Keys.DISPLAY_CONTEXTS) {
-      IForgeRegistry<ItemDisplayContext> registry = ForgeRegistries.DISPLAY_CONTEXTS.get();
-      register(registry, MELTER);
-      register(registry, TABLE);
-      register(registry, CASTING_TABLE);
-      register(registry, CASTING_BASIN);
-      register(registry, FLUID_CANNON);
-      register(registry, THROWN);
-    }
-  }
-
-  /** Registers a display type */
-  private static void register(IForgeRegistry<ItemDisplayContext> registry, ItemDisplayContext context) {
-    registry.register(ResourceLocation.parse(context.getSerializedName()), context);
-  }
+  public static final ItemDisplayContext THROWN = THROWN_PROXY.getValue();
 }

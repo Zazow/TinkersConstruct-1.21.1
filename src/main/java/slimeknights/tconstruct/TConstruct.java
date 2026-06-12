@@ -89,7 +89,11 @@ public class TConstruct {
   /* Instance of this mod, used for grabbing prototype fields */
   public static TConstruct instance;
 
+  /** Mod event bus, exposed since NeoForge removed FMLJavaModLoadingContext */
+  public static IEventBus modBus;
+
   public TConstruct(IEventBus bus) {
+    modBus = bus;
     instance = this;
 
     Config.init();

@@ -22,7 +22,8 @@ import slimeknights.mantle.util.JsonHelper;
 
 import java.nio.file.Path;
 
-import static net.neoforged.neoforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS;
+import static net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Helpers to remove various non-recipe data.

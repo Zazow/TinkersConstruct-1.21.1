@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** Manager for handling fluid textures */
 public class FluidTextureManager implements IEarlySafeManagerReloadListener {
@@ -49,7 +50,7 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
 
     // start building fluid type map
     Map<FluidType, FluidTexture> map = new HashMap<>();
-    IForgeRegistry<FluidType> fluidTypeRegistry = ForgeRegistries.FLUID_TYPES.get();
+    IForgeRegistry<FluidType> fluidTypeRegistry = NeoForgeRegistries.FLUID_TYPES;
 
 
     for (Map.Entry<ResourceLocation,JsonElement> entry : jsons.entrySet()) {

@@ -4,49 +4,53 @@ import com.google.gson.JsonSyntaxException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.IForgeRegistry;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.mapping.EnumMapLoadable;
 import slimeknights.mantle.data.loadable.primitive.ResourceLocationLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
 
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** Special loadable for display contexts due to the Forge weirdness in {@link ItemDisplayContext} */
+/**
+ * Special loadable for display contexts. The display context registry was removed with NeoForge's
+ * switch to enum extensions, so contexts are keyed by their serialized name (vanilla names are
+ * treated as the minecraft namespace) and sent over network by enum index.
+ */
 public enum DisplayContextLoadable implements ResourceLocationLoadable<ItemDisplayContext> {
   INSTANCE;
 
+  private static final Map<ResourceLocation, ItemDisplayContext> BY_NAME = Stream.of(ItemDisplayContext.values())
+    .collect(Collectors.toMap(context -> parseName(context.getSerializedName()), Function.identity()));
+
+  private static ResourceLocation parseName(String name) {
+    return name.contains(":") ? ResourceLocation.parse(name) : ResourceLocation.withDefaultNamespace(name);
+  }
+
   @Override
   public ItemDisplayContext fromKey(ResourceLocation name, String key, TypedMap context) {
-    IForgeRegistry<ItemDisplayContext> registry = ForgeRegistries.DISPLAY_CONTEXTS.get();
-    if (registry.containsKey(name)) {
-      ItemDisplayContext value = registry.getValue(name);
-      if (value != null) {
-        return value;
-      }
+    ItemDisplayContext value = BY_NAME.get(name);
+    if (value != null) {
+      return value;
     }
-    throw new JsonSyntaxException("Unable to parse " + key + " as the ItemDisplayContext registry does not contain ID " + name);
+    throw new JsonSyntaxException("Unable to parse " + key + " as there is no ItemDisplayContext with ID " + name);
   }
 
   @Override
   public ResourceLocation getKey(ItemDisplayContext object) {
-    IForgeRegistry<ItemDisplayContext> registry = ForgeRegistries.DISPLAY_CONTEXTS.get();
-    ResourceLocation location = registry.getKey(object);
-    if (location == null) {
-      throw new RuntimeException("ItemDisplayContext registry does not contain object " + object);
-    }
-    return location;
+    return parseName(object.getSerializedName());
   }
 
   @Override
   public ItemDisplayContext decode(FriendlyByteBuf buffer, TypedMap context) {
-    return buffer.readRegistryIdUnsafe(ForgeRegistries.DISPLAY_CONTEXTS.get());
+    return ItemDisplayContext.BY_ID.apply(buffer.readVarInt());
   }
 
   @Override
   public void encode(FriendlyByteBuf buffer, ItemDisplayContext value) {
-    buffer.writeRegistryIdUnsafe(ForgeRegistries.DISPLAY_CONTEXTS.get(), value);
+    buffer.writeVarInt(value.getId());
   }
 
   @Override

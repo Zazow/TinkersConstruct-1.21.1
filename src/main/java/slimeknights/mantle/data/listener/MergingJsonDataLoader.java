@@ -5,7 +5,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonSyntaxException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -26,8 +27,8 @@ import java.util.function.Function;
  * @param <B>  Builder class
  */
 @RequiredArgsConstructor
-@Log4j2
 public abstract class MergingJsonDataLoader<B> implements ResourceManagerReloadListener {
+  private static final Logger log = LogManager.getLogger(MergingJsonDataLoader.class);
 
   @VisibleForTesting
   protected final Gson gson;

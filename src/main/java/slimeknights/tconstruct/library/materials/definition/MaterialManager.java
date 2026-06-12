@@ -6,7 +6,8 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import lombok.Setter;
-import lombok.extern.log4j.Log4j2;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -49,8 +50,8 @@ import static java.util.Objects.requireNonNullElse;
  * The location inside datapacks is "materials".
  * So if your mods name is "foobar", the location for your mods materials is "data/foobar/materials".
  */
-@Log4j2
 public class MaterialManager extends SimpleJsonResourceReloadListener {
+  private static final Logger log = LogManager.getLogger(MaterialManager.class);
   /** Location of materials */
   public static final String FOLDER = "tinkering/materials/definition";
   /** Location of material tags */

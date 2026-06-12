@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Data provider for {@link FluidTexture}
@@ -38,7 +39,7 @@ public abstract class AbstractFluidTextureProvider extends GenericDataProvider {
   @Override
   public final CompletableFuture<?> run(CachedOutput cache) {
     ensureTexturesAdded();
-    IForgeRegistry<FluidType> fluidTypeRegistry = ForgeRegistries.FLUID_TYPES.get();
+    IForgeRegistry<FluidType> fluidTypeRegistry = NeoForgeRegistries.FLUID_TYPES;
 
     // ensure we added textures for all our fluid types
     if (modId != null) {

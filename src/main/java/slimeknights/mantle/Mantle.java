@@ -26,7 +26,7 @@ import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -99,8 +99,12 @@ public class Mantle {
   /* Instance of this mod, used for grabbing prototype fields */
   public static Mantle instance;
 
+  /** Mod event bus, exposed since NeoForge removed FMLJavaModLoadingContext */
+  public static IEventBus modBus;
+
   /* Proxies for sides, used for graphics processing */
   public Mantle(IEventBus bus, ModContainer container) {
+    modBus = bus;
     container.registerConfig(Type.CLIENT, Config.CLIENT_SPEC);
     container.registerConfig(Type.SERVER, Config.SERVER_SPEC);
 
@@ -220,7 +224,7 @@ public class Mantle {
     }
     else if (key == Registries.COMMAND_ARGUMENT_TYPE) {
       ResourceOrTagKeyArgument.Info<?> info = new ResourceOrTagKeyArgument.Info<>();
-      ForgeRegistries.COMMAND_ARGUMENT_TYPES.register(getResource("resource_or_tag_key"), info);
+      BuiltInRegistries.COMMAND_ARGUMENT_TYPE.register(getResource("resource_or_tag_key"), info);
       ArgumentTypeInfos.registerByClass(RegistrationHelper.genericArgumentType(ResourceOrTagKeyArgument.class), info);
     }
     else {

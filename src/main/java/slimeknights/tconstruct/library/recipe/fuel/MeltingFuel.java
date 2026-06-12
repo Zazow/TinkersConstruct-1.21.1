@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.fuel;
 
-import lombok.Getter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -22,7 +21,6 @@ import java.util.List;
 /**
  * Recipe for a fuel for the melter or smeltery
  */
-@Getter
 public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
   public static final RecordLoadable<MeltingFuel> LOADER = RecordLoadable.create(
     ContextKey.ID.requiredField(),
@@ -43,6 +41,26 @@ public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
   private final int duration;
   private final int temperature;
   private final int rate;
+
+  public ResourceLocation getId() {
+    return id;
+  }
+
+  public FluidIngredient getInput() {
+    return input;
+  }
+
+  public int getDuration() {
+    return duration;
+  }
+
+  public int getTemperature() {
+    return temperature;
+  }
+
+  public int getRate() {
+    return rate;
+  }
 
   public MeltingFuel(ResourceLocation id, FluidIngredient input, int duration, int temperature, int rate) {
     this.id = id;

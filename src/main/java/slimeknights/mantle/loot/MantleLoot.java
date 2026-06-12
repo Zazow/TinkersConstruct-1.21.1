@@ -33,6 +33,7 @@ import slimeknights.mantle.registration.adapter.RegistryAdapter;
 import java.util.Objects;
 
 import static slimeknights.mantle.loot.condition.ILootModifierCondition.MODIFIER_CONDITIONS;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MantleLoot {
@@ -58,7 +59,7 @@ public class MantleLoot {
   public static void registerGlobalLootModifiers(final RegisterEvent event) {
     ResourceKey<?> key = event.getRegistryKey();
 
-    if (key == ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS) {
+    if (key == NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS) {
       RegistryAdapter<Codec<? extends IGlobalLootModifier>> adapter = new RegistryAdapter<>(Objects.requireNonNull(event.getForgeRegistry()));
       adapter.register(AddEntryLootModifier.CODEC, "add_entry");
       adapter.register(ReplaceItemLootModifier.CODEC, "replace_item");

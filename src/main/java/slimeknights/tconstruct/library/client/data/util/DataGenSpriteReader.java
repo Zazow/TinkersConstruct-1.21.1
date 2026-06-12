@@ -3,7 +3,8 @@ package slimeknights.tconstruct.library.client.data.util;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
@@ -17,9 +18,9 @@ import java.util.NoSuchElementException;
 /**
  * Logic to read sprites from existing images and return native images which can later be modified
  */
-@Log4j2
 @RequiredArgsConstructor
 public class DataGenSpriteReader extends AbstractSpriteReader {
+  private static final Logger log = LogManager.getLogger(DataGenSpriteReader.class);
   private final ExistingFileHelper existingFileHelper;
   private final String folder;
 

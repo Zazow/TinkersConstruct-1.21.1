@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.network.NetworkEvent.Context;
-import net.neoforged.neoforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import slimeknights.mantle.network.packet.IThreadsafePacket;
 
 import java.util.ArrayList;
@@ -20,7 +20,7 @@ public class FluidContainerTransferPacket implements IThreadsafePacket {
     int size = buffer.readVarInt();
     List<Item> builder = new ArrayList<>(size);
     for (int i = 0; i < size; i++) {
-      builder.add(buffer.readRegistryIdUnsafe(ForgeRegistries.ITEMS));
+      builder.add(buffer.readRegistryIdUnsafe(BuiltInRegistries.ITEM));
     }
     this.items = Set.copyOf(builder);
   }
@@ -29,7 +29,7 @@ public class FluidContainerTransferPacket implements IThreadsafePacket {
   public void encode(FriendlyByteBuf buffer) {
     buffer.writeVarInt(items.size());
     for (Item item : items) {
-      buffer.writeRegistryIdUnsafe(ForgeRegistries.ITEMS, item);
+      buffer.writeRegistryIdUnsafe(BuiltInRegistries.ITEM, item);
     }
   }
 
