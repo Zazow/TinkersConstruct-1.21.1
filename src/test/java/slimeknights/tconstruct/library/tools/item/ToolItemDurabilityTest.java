@@ -56,6 +56,8 @@ public class ToolItemDurabilityTest extends ToolItemTest {
 
     testItemStack.setDamageValue(99999999);
 
+    // tool stacks bind a private copy of the tool data in 1.21, so re-read after external changes
+    tool = ToolStack.from(testItemStack);
     assertThat(tool.getDamage()).isEqualTo(statDurability);
     assertThat(tool.isBroken()).isTrue();
   }

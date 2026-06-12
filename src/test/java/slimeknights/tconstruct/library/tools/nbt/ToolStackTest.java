@@ -250,7 +250,8 @@ class ToolStackTest extends ToolItemTest {
   @Test
   void stats_lowDurabilityUpdatesDurability() {
     ItemStack stack = new ItemStack(Items.DIAMOND_PICKAXE);
-    stack.setDamageValue(100);
+    // vanilla damage is a separate component from tool damage in 1.21, so set the tool data tag directly
+    TestHelper.getOrCreateToolData(stack).putInt(ToolStack.TAG_DAMAGE, 100);
 
     ToolStack tool = ToolStack.from(stack);
     tool.setStats(StatsNBT.builder().set(ToolStats.DURABILITY, 50f).build());
