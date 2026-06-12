@@ -22,7 +22,7 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
 
   @Override
   public MaterialVariantId getMaterial(ItemStack stack) {
-    return MaterialItem.getMaterialId(stack.getTag());
+    return MaterialItem.getMaterialId(stack.get(slimeknights.tconstruct.common.registration.TinkerDataComponents.TOOL_DATA.get()));
   }
 
   @Override
@@ -31,7 +31,7 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
     MaterialItem.appendHoverText(this, stack, tooltip, flag);
     super.appendHoverText(stack, level, tooltip, flag);
   }
@@ -42,8 +42,4 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
     return MaterialItem.getCreatorModId(this, stack);
   }
 
-  @Override
-  public void verifyTagAfterLoad(CompoundTag tag) {
-    MaterialItem.verifyTag(tag);
-  }
 }

@@ -59,7 +59,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable BlockGetter pLevel, List<Component> tooltip, TooltipFlag pFlag) {
+  public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext pLevel, List<Component> tooltip, TooltipFlag pFlag) {
     RetexturedHelper.addTooltip(stack, tooltip);
   }
 
@@ -70,7 +70,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
   }
 
   @Override
-  public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter world, BlockPos pos, Player player) {
+  public ItemStack getCloneItemStack(BlockState state, HitResult target, net.minecraft.world.level.LevelReader world, BlockPos pos, Player player) {
     return RetexturedBlock.getPickBlock(world, pos, state);
   }
 }

@@ -2,14 +2,13 @@ package slimeknights.tconstruct.library.events.teleport;
 
 import lombok.Getter;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.bus.api.Cancelable;
+import net.neoforged.bus.api.ICancellableEvent;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 /** Event fired when an entity teleports using the ender sling modifier */
-@Cancelable
 @Getter
-public class SlingModifierTeleportEvent extends ModifierTeleportEvent {
+public class SlingModifierTeleportEvent extends ModifierTeleportEvent implements ICancellableEvent {
   private final IToolStackView tool;
   public SlingModifierTeleportEvent(Entity entity, double targetX, double targetY, double targetZ, IToolStackView tool, ModifierEntry entry) {
     super(entity, targetX, targetY, targetZ, entry);

@@ -57,13 +57,15 @@ public class ChestBlock extends TabbedTableBlock {
   public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
     super.setPlacedBy(worldIn, pos, state, placer, stack);
     // check if we also have an inventory
-
-    CompoundTag tag = stack.getTag();
-    if (tag != null && tag.contains("TinkerData", Tag.TAG_COMPOUND)) {
-      CompoundTag tinkerData = tag.getCompound("TinkerData");
-      BlockEntity te = worldIn.getBlockEntity(pos);
-      if (te instanceof AbstractChestBlockEntity chest) {
-        chest.readInventory(tinkerData);
+    net.minecraft.world.item.component.CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+    if (data != null) {
+      CompoundTag tag = data.copyTag();
+      if (tag.contains("TinkerData", Tag.TAG_COMPOUND)) {
+        CompoundTag tinkerData = tag.getCompound("TinkerData");
+        BlockEntity te = worldIn.getBlockEntity(pos);
+        if (te instanceof AbstractChestBlockEntity chest) {
+          chest.readInventory(worldIn.registryAccess(), tinkerData);
+        }
       }
     }
   }
@@ -75,10 +77,8 @@ public class ChestBlock extends TabbedTableBlock {
     return SHAPE;
   }
 
-  @SuppressWarnings("deprecation")
   @Override
-  @Deprecated
-  public InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
     BlockEntity te = worldIn.getBlockEntity(pos);
     Inventory playerInventory = player.getInventory();
     ItemStack heldItem = playerInventory.getSelected();
@@ -88,11 +88,11 @@ public class ChestBlock extends TabbedTableBlock {
       ItemStack rest = ItemHandlerHelper.insertItem(itemHandler, heldItem, false);
       if (rest.isEmpty() || rest.getCount() < heldItem.getCount()) {
         playerInventory.items.set(playerInventory.selected, rest);
-        return InteractionResult.SUCCESS;
+        return net.minecraft.world.ItemInteractionResult.SUCCESS;
       }
     }
 
-    return super.use(state, worldIn, pos, player, handIn, hit);
+    return super.useItemOn(heldStack, state, worldIn, pos, player, handIn, hit);
   }
 
   @Override

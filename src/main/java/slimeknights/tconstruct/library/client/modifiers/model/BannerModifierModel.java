@@ -46,14 +46,17 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
   public void validate(Function<Material, TextureAtlasSprite> spriteGetter) {
     // since these are dynamically loaded, condition based on the config option
     if (Config.CLIENT.logMissingModifierTextures.get()) {
-      for (ResourceKey<BannerPattern> key : Sheets.SHIELD_MATERIALS.keySet()) {
-        String suffix = MaterialRenderInfo.getSuffix(key.location());
-        if (smallPrefix != null) {
-          spriteGetter.apply(ModifierModel.blockAtlas(smallPrefix.withSuffix(suffix)));
-        }
-        if (largePrefix != null) {
-          spriteGetter.apply(ModifierModel.blockAtlas(largePrefix.withSuffix(suffix)));
-        }
+      net.minecraft.core.HolderLookup.Provider registries = slimeknights.tconstruct.library.utils.Util.getRegistryAccess();
+      if (registries != null) {
+        registries.lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN).listElements().forEach(holder -> {
+          String suffix = MaterialRenderInfo.getSuffix(holder.key().location());
+          if (smallPrefix != null) {
+            spriteGetter.apply(ModifierModel.blockAtlas(smallPrefix.withSuffix(suffix)));
+          }
+          if (largePrefix != null) {
+            spriteGetter.apply(ModifierModel.blockAtlas(largePrefix.withSuffix(suffix)));
+          }
+        });
       }
     }
   }
@@ -77,7 +80,13 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
           // patterns are stored as short strings for some reason, for consistency we also store as hashes
           // map that back to the pattern
           CompoundTag tag = list.getCompound(i);
-          Holder<BannerPattern> pattern = BannerPattern.byHash(tag.getString(BannerModule.KEY_PATTERN));
+          Holder<BannerPattern> pattern = null;
+          // TODO 1.21: pattern hashes no longer exist, banner module needs to store full IDs
+          ResourceLocation patternId = ResourceLocation.tryParse(tag.getString(BannerModule.KEY_PATTERN));
+          net.minecraft.core.HolderLookup.Provider patternRegistries = slimeknights.tconstruct.library.utils.Util.getRegistryAccess();
+          if (patternId != null && patternRegistries != null) {
+            pattern = patternRegistries.lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN).get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BANNER_PATTERN, patternId)).map(h -> (Holder<BannerPattern>) h).orElse(null);
+          }
           int color = tag.getInt(BannerModule.KEY_COLOR);
           if (pattern != null) {
             // why must holders be such a pain?

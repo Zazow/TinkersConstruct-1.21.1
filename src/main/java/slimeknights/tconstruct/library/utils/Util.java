@@ -18,7 +18,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ForgeI18n;
+import net.minecraft.locale.Language;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoadingContext;
@@ -74,7 +74,7 @@ public class Util {
    * @return  True if it can be translated
    */
   public static boolean canTranslate(String key) {
-    return !ForgeI18n.getPattern(key).equals(key);
+    return !Language.getInstance().getOrDefault(key).equals(key);
   }
 
   /**
@@ -176,7 +176,8 @@ public class Util {
 
   /** Calculates the given color */
   private static int calcColor(DyeColor color) {
-    float[] diffuse = color.getTextureDiffuseColors();
+    int diffuseColor = color.getTextureDiffuseColor();
+    float[] diffuse = new float[] {net.minecraft.util.FastColor.ARGB32.red(diffuseColor) / 255f, net.minecraft.util.FastColor.ARGB32.green(diffuseColor) / 255f, net.minecraft.util.FastColor.ARGB32.blue(diffuseColor) / 255f};
     return FastColor.ARGB32.color(255, Math.round(255 * diffuse[0]), Math.round(255 * diffuse[1]), Math.round(255 * diffuse[2]));
   }
 
@@ -275,5 +276,49 @@ public class Util {
   /** Checks if we are currently running on Forge as opposed to NeoForge. Allows branching solutions for each loader if needed */
   public static boolean isForge() {
     return !isNeo();
+  }
+
+  /**
+   * Gets a registry access instance from the current server or client level.
+   * Intended for contexts that lack registry access, needed since 1.21 requires registries to serialize item stacks.
+   * May be null very early in loading.
+   */
+  @Nullable
+  public static net.minecraft.core.HolderLookup.Provider getRegistryAccess() {
+    net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+    if (server != null) {
+      return server.registryAccess();
+    }
+    if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+      return ClientRegistryAccess.get();
+    }
+    return null;
+  }
+
+  /** Parses an item stack from legacy NBT using the current registry access, returning empty if unavailable */
+  public static net.minecraft.world.item.ItemStack parseOptional(CompoundTag tag) {
+    net.minecraft.core.HolderLookup.Provider registries = getRegistryAccess();
+    if (registries == null || tag.isEmpty()) {
+      return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+    return net.minecraft.world.item.ItemStack.parseOptional(registries, tag);
+  }
+
+  /** Saves an item stack to legacy NBT using the current registry access, returning an empty tag if unavailable */
+  public static CompoundTag saveOptional(net.minecraft.world.item.ItemStack stack) {
+    net.minecraft.core.HolderLookup.Provider registries = getRegistryAccess();
+    if (registries == null || stack.isEmpty()) {
+      return new CompoundTag();
+    }
+    return (CompoundTag) stack.save(registries, new CompoundTag());
+  }
+
+  /** Client only holder to avoid classloading client classes on the server */
+  private static class ClientRegistryAccess {
+    @Nullable
+    static net.minecraft.core.HolderLookup.Provider get() {
+      net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+      return level == null ? null : level.registryAccess();
+    }
   }
 }

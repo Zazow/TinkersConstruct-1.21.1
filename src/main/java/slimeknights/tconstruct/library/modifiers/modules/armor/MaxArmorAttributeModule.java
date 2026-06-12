@@ -41,14 +41,13 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Supplier;
 
 /** Module that sets an attribute value on the entity based on the largest level equipped. TODO: tooltip value on max piece. */
-public record MaxArmorAttributeModule(String unique, Attribute attribute, Operation operation, LevelingValue amount, UUID uuid, ComputableDataKey<ModifierMaxLevel> maxLevel, boolean allowBroken, @Nullable TagKey<Item> heldTag, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) implements EquipmentChangeModifierHook, ModifierModule, MaxArmorLevelModule, TooltipModifierHook {
+public record MaxArmorAttributeModule(String unique, net.minecraft.core.Holder<Attribute> attribute, Operation operation, LevelingValue amount, ResourceLocation id, ComputableDataKey<ModifierMaxLevel> maxLevel, boolean allowBroken, @Nullable TagKey<Item> heldTag, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) implements EquipmentChangeModifierHook, ModifierModule, MaxArmorLevelModule, TooltipModifierHook {
   public static final RecordLoadable<MaxArmorAttributeModule> LOADER = RecordLoadable.create(
     new AttributeUniqueField<>(MaxArmorAttributeModule::unique),
-    Loadables.ATTRIBUTE.requiredField("attribute", MaxArmorAttributeModule::attribute),
+    Loadables.ATTRIBUTE.flatXmap(BuiltInRegistries.ATTRIBUTE::wrapAsHolder, net.minecraft.core.Holder::value).requiredField("attribute", MaxArmorAttributeModule::attribute),
     TinkerLoadables.OPERATION.requiredField("operation", MaxArmorAttributeModule::operation),
     LevelingValue.LOADABLE.directField(MaxArmorAttributeModule::amount),
     BooleanLoadable.INSTANCE.defaultField("allow_broken", false, MaxArmorAttributeModule::allowBroken),
@@ -57,12 +56,12 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
     ModifierCondition.TOOL_FIELD,
     MaxArmorAttributeModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder(Attribute, Operation)} */
+  /** @apiNote Internal constructor, use {@link #builder(net.minecraft.core.Holder, Operation)} */
   @Internal
   public MaxArmorAttributeModule {}
 
-  private MaxArmorAttributeModule(String unique, Attribute attribute, Operation operation, LevelingValue amount, boolean allowBroken, @Nullable TagKey<Item> heldTag, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) {
-    this(unique, attribute, operation, amount, UUID.nameUUIDFromBytes(unique.getBytes()), MaxArmorLevelModule.createKey(BuiltInRegistries.ATTRIBUTE.getKey(attribute)), allowBroken, heldTag, tooltipStyle, condition);
+  private MaxArmorAttributeModule(String unique, net.minecraft.core.Holder<Attribute> attribute, Operation operation, LevelingValue amount, boolean allowBroken, @Nullable TagKey<Item> heldTag, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) {
+    this(unique, attribute, operation, amount, ResourceLocation.fromNamespaceAndPath("tconstruct.max_armor_attribute", unique.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_")), MaxArmorLevelModule.createKey(BuiltInRegistries.ATTRIBUTE.getKey(attribute.value())), allowBroken, heldTag, tooltipStyle, condition);
   }
 
   @Override
@@ -79,10 +78,10 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
   public void updateValue(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context, Holder data, float newLevel, float oldLevel) {
     AttributeInstance instance = context.getEntity().getAttribute(attribute);
     if (instance != null) {
-      instance.removeModifier(uuid);
+      instance.removeModifier(id);
       float attributeValue = amount.computeForLevel(newLevel);
       if (attributeValue != 0) {
-        instance.addTransientModifier(new AttributeModifier(uuid, unique, attributeValue, operation));
+        instance.addTransientModifier(new AttributeModifier(id, attributeValue, operation));
       }
     }
   }
@@ -92,7 +91,7 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
     if (MaxArmorLevelModule.shouldAddTooltip(this, tool, modifier, player)) {
       float value = amount.computeForLevel(modifier.getEffectiveLevel());
       if (value != 0) {
-        AttributeModule.addTooltip(modifier.getModifier(), attribute, operation, tooltipStyle, value, uuid, player, tooltip);
+        AttributeModule.addTooltip(modifier.getModifier(), attribute, operation, tooltipStyle, value, id, player, tooltip);
       }
     }
   }
@@ -100,11 +99,11 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
 
   /* Builder */
   
-  public static Builder builder(Attribute attribute, Operation operation) {
+  public static Builder builder(net.minecraft.core.Holder<Attribute> attribute, Operation operation) {
     return new Builder(attribute, operation);
   }
 
-  public static Builder builder(Supplier<Attribute> attribute, Operation operation) {
+  public static Builder builder(Supplier<? extends net.minecraft.core.Holder<Attribute>> attribute, Operation operation) {
     return new Builder(attribute.get(), operation);
   }
 
@@ -113,7 +112,7 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
   @Accessors(fluent = true)
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<MaxArmorAttributeModule> {
-    private final Attribute attribute;
+    private final net.minecraft.core.Holder<Attribute> attribute;
     private final Operation operation;
     protected String unique = "";
     private boolean allowBroken = false;

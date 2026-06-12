@@ -12,7 +12,6 @@ import net.minecraft.util.GsonHelper;
 import org.apache.logging.log4j.Level;
 import slimeknights.mantle.data.listener.MergingJsonDataLoader;
 import slimeknights.mantle.data.loadable.field.ContextKey;
-import slimeknights.mantle.data.registry.IdAwareComponentRegistry;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
@@ -53,8 +52,21 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<ResourceLoca
    * Usually they're registered by the registry, when a new material stats type is registered.
    * It is not cleared on reload, since it does not represent loaded data. Think of it as a GSON type adapter.
    */
-  @Getter
-  private final IdAwareComponentRegistry<MaterialStatType<?>> statTypes = new IdAwareComponentRegistry<>("Unknown Material Stat Type");
+  private final java.util.Map<ResourceLocation,MaterialStatType<?>> statTypes = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** Loadable for stat types, parses from the registered type map */
+  private final slimeknights.mantle.data.loadable.Loadable<MaterialStatType<?>> statTypeLoader = slimeknights.mantle.data.loadable.Loadables.RESOURCE_LOCATION.comapFlatMap((id, error) -> {
+    MaterialStatType<?> type = statTypes.get(id);
+    if (type == null) {
+      throw error.create("Unknown material stat type " + id);
+    }
+    return type;
+  }, type -> type.getId().getId());
+
+  /** Gets the loadable for stat types */
+  public slimeknights.mantle.data.loadable.Loadable<MaterialStatType<?>> getStatTypes() {
+    return statTypeLoader;
+  }
 
   /** Final map of material ID to material stat ID to material stats */
   private Map<MaterialId, Map<MaterialStatsId, IMaterialStats>> materialToStatsPerType = Collections.emptyMap();
@@ -69,12 +81,12 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<ResourceLoca
    * @param type   Type object
    */
   public <T extends IMaterialStats> void registerStatType(MaterialStatType<T> type) {
-    statTypes.register(type);
+    statTypes.put(type.getId().getId(), type);
   }
 
   /** Gets a lit of all material stat IDs */
   public Collection<ResourceLocation> getAllStatTypeIds() {
-    return statTypes.getKeys();
+    return statTypes.keySet();
   }
 
   /**
@@ -85,7 +97,7 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<ResourceLoca
   @SuppressWarnings("unchecked")
   @Nullable
   public <T extends IMaterialStats> MaterialStatType<T> getStatType(MaterialStatsId id) {
-    return (MaterialStatType<T>) statTypes.getValue(id);
+    return (MaterialStatType<T>) statTypes.get(id.getId());
   }
 
   /**

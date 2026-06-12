@@ -2,10 +2,7 @@ package slimeknights.tconstruct.smeltery.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -14,12 +11,11 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
-import net.neoforged.neoforge.common.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.fluid.FluidTransferHelper;
@@ -31,8 +27,8 @@ import slimeknights.mantle.item.BlockTooltipItem;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.common.registration.TinkerDataComponents;
 import slimeknights.tconstruct.library.recipe.FluidValues;
-import slimeknights.tconstruct.library.utils.NBTTags;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType;
 import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
@@ -51,11 +47,15 @@ public class TankItem extends BlockTooltipItem {
     this.limitStackSize = limitStackSize;
   }
 
+  /** Gets the fluid contained in the given stack, per single item */
+  public static FluidStack getFluid(ItemStack stack) {
+    return stack.getOrDefault(TinkerDataComponents.FLUID_CONTENT, SimpleFluidContent.EMPTY).copy();
+  }
+
   /** Checks if the tank item is filled */
   private static boolean isFilled(ItemStack stack) {
     // has a container if not empty
-    CompoundTag nbt = stack.getTag();
-    return nbt != null && nbt.contains(NBTTags.TANK, Tag.TAG_COMPOUND);
+    return stack.has(TinkerDataComponents.FLUID_CONTENT);
   }
 
   @Override
@@ -77,8 +77,8 @@ public class TankItem extends BlockTooltipItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flag) {
-    if (stack.hasTag()) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    if (isFilled(stack)) {
       FluidTank tank = getTank(stack, 1);
       if (tank.getFluidAmount() > 0) {
         FluidStack fluid = tank.getFluid();
@@ -90,19 +90,15 @@ public class TankItem extends BlockTooltipItem {
       }
     }
     else {
-      super.appendHoverText(stack, worldIn, tooltip, flag);
+      super.appendHoverText(stack, context, tooltip, flag);
     }
   }
 
-  @Nullable
-  @Override
-  public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-    return new TankItemFluidHandler(this, stack);
-  }
+  // fluid handler capability registered in TinkerBlockCapabilities
 
   /** Checks if the given stack has fluid transfer */
   public static boolean mayHaveFluid(ItemStack stack) {
-    return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
+    return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || stack.getCapability(Capabilities.FluidHandler.ITEM) != null;
   }
 
   @Override
@@ -182,7 +178,7 @@ public class TankItem extends BlockTooltipItem {
         // transfer the fluid
         FluidTank tank = getTank(stack);
         // if both tanks are empty, just do standard stack operations; makes it nice and easy to move just 1 item at a time
-        if (tank.isEmpty() && ItemStack.isSameItemSameTags(stack, held)) {
+        if (tank.isEmpty() && ItemStack.isSameItemSameComponents(stack, held)) {
           return false;
         }
         TransferResult result = FluidTransferHelper.interactWithStack(tank, held, TransferDirection.AUTO);
@@ -204,13 +200,7 @@ public class TankItem extends BlockTooltipItem {
 
   /** Removes the tank from the given stack */
   private static void removeTank(ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
-    if (nbt != null) {
-      nbt.remove(NBTTags.TANK);
-      if (nbt.isEmpty()) {
-        stack.setTag(null);
-      }
-    }
+    stack.remove(TinkerDataComponents.FLUID_CONTENT);
   }
 
   /**
@@ -223,7 +213,12 @@ public class TankItem extends BlockTooltipItem {
     if (tank.isEmpty()) {
       removeTank(stack);
     } else {
-      stack.getOrCreateTag().put(NBTTags.TANK, tank.writeToNBT(new CompoundTag()));
+      // store the fluid relative to a single item
+      FluidStack fluid = tank.getFluid().copy();
+      if (tank instanceof ScaledFluidTank scaled) {
+        fluid.setAmount(fluid.getAmount() / scaled.getScale());
+      }
+      stack.set(TinkerDataComponents.FLUID_CONTENT, SimpleFluidContent.copyOf(fluid));
     }
     return stack;
   }
@@ -238,19 +233,14 @@ public class TankItem extends BlockTooltipItem {
     if (fluid.isEmpty()) {
       removeTank(stack);
     } else {
-      stack.getOrCreateTag().put(NBTTags.TANK, fluid.writeToNBT(new CompoundTag()));
+      stack.set(TinkerDataComponents.FLUID_CONTENT, SimpleFluidContent.copyOf(fluid));
     }
     return stack;
   }
 
   /** Creates a stack with the given fluid and amount, not validated. */
-  private static ItemStack setTank(ItemLike item, ResourceLocation fluid, int amount) {
-    CompoundTag tag = new CompoundTag();
-    tag.putString("FluidName", fluid.toString());
-    tag.putInt("Amount", amount);
-    ItemStack stack = new ItemStack(item);
-    stack.getOrCreateTag().put(NBTTags.TANK, tag);
-    return stack;
+  private static ItemStack setTank(ItemLike item, Fluid fluid, int amount) {
+    return setTank(new ItemStack(item), new FluidStack(fluid, amount));
   }
 
   /**
@@ -276,9 +266,12 @@ public class TankItem extends BlockTooltipItem {
    */
   public static FluidTank getTank(ItemStack stack, int scale) {
     FluidTank tank = ScaledFluidTank.create(TankBlockEntity.getCapacity(stack.getItem()), scale);
-    if (stack.hasTag()) {
-      assert stack.getTag() != null;
-      tank.readFromNBT(stack.getTag().getCompound(NBTTags.TANK));
+    SimpleFluidContent content = stack.get(TinkerDataComponents.FLUID_CONTENT);
+    if (content != null && !content.isEmpty()) {
+      // stored fluid is per item, scale up to the full stack
+      FluidStack fluid = content.copy();
+      fluid.setAmount(fluid.getAmount() * scale);
+      tank.setFluid(fluid);
     }
     return tank;
   }
@@ -289,9 +282,9 @@ public class TankItem extends BlockTooltipItem {
    * @return  String variant name
    */
   public static String getSubtype(ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
-    if (nbt != null && nbt.contains(NBTTags.TANK, Tag.TAG_COMPOUND)) {
-      return nbt.getCompound(NBTTags.TANK).getString("FluidName");
+    SimpleFluidContent content = stack.get(TinkerDataComponents.FLUID_CONTENT);
+    if (content != null && !content.isEmpty()) {
+      return BuiltInRegistries.FLUID.getKey(content.getFluid()).toString();
     }
     return "";
   }
@@ -312,23 +305,18 @@ public class TankItem extends BlockTooltipItem {
         tank = TankType.FUEL_TANK;
         gauge = TankType.FUEL_GAUGE;
       }
-      ResourceLocation fluidName = holder.key().location();
-      output.accept(setTank(TinkerSmeltery.searedLantern, fluidName, FluidValues.LANTERN_CAPACITY));
-      output.accept(fillTank(TinkerSmeltery.searedTank, tank, fluidName));
-      output.accept(fillTank(TinkerSmeltery.searedTank, gauge, fluidName));
-      output.accept(setTank(TinkerSmeltery.scorchedLantern, fluidName, FluidValues.LANTERN_CAPACITY));
-      output.accept(fillTank(TinkerSmeltery.scorchedTank, tank, fluidName));
-      output.accept(fillTank(TinkerSmeltery.scorchedTank, gauge, fluidName));
+      Fluid fluid = holder.value();
+      output.accept(setTank(TinkerSmeltery.searedLantern, fluid, FluidValues.LANTERN_CAPACITY));
+      output.accept(fillTank(TinkerSmeltery.searedTank, tank, fluid));
+      output.accept(fillTank(TinkerSmeltery.searedTank, gauge, fluid));
+      output.accept(setTank(TinkerSmeltery.scorchedLantern, fluid, FluidValues.LANTERN_CAPACITY));
+      output.accept(fillTank(TinkerSmeltery.scorchedTank, tank, fluid));
+      output.accept(fillTank(TinkerSmeltery.scorchedTank, gauge, fluid));
     });
   }
 
   /** Fills a tank stack with the given fluid */
   public static ItemStack fillTank(EnumObject<TankType,? extends ItemLike> tank, TankType type, Fluid fluid) {
     return setTank(new ItemStack(tank.get(type)), new FluidStack(fluid, type.getCapacity()));
-  }
-
-  /** Fills a tank stack with the given fluid */
-  public static ItemStack fillTank(EnumObject<TankType,? extends ItemLike> tank, TankType type, ResourceLocation fluid) {
-    return setTank(tank.get(type), fluid, type.getCapacity());
   }
 }

@@ -6,7 +6,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import slimeknights.mantle.util.LazyOptional;
 import java.util.function.Consumer;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -63,21 +63,14 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
 
   /** Called on structure rebuild to clear the gui handler list */
   public void clearFluidListeners() {
-    if (tankHandlers != null) {
-      if (Util.isForge()) {
-        for (LazyOptional<IFluidHandler> handler : tankHandlers.values()) {
-          handler.removeListener(tankHandlerListener);
-        }
-      }
-      tankHandlers = null;
-    }
+    tankHandlers = null;
   }
 
   /** Called on servant load to ensure the listener is present in the cache */
   public void ensureTankPresent(BlockEntity be) {
     BlockPos pos = be.getBlockPos();
     if (tankHandlers != null && !tankHandlers.containsKey(pos)) {
-      LazyOptional<IFluidHandler> handler = be.getCapability(ForgeCapabilities.FLUID_HANDLER);
+      LazyOptional<IFluidHandler> handler = LazyOptional.ofNullable(getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, null));
       if (handler.isPresent()) {
         handler.addListener(tankHandlerListener);
         tankHandlers.put(pos, handler);
@@ -91,13 +84,10 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
       tankHandlers = new LinkedHashMap<>();
       Level world = getLevel();
       for (BlockPos pos : tankSupplier.get()) {
-        BlockEntity te = world.getBlockEntity(pos);
-        if (te != null) {
-          LazyOptional<IFluidHandler> handler = te.getCapability(ForgeCapabilities.FLUID_HANDLER);
-          if (handler.isPresent()) {
-            handler.addListener(tankHandlerListener);
-            tankHandlers.put(pos, handler);
-          }
+        LazyOptional<IFluidHandler> handler = LazyOptional.ofNullable(world.getCapability(Capabilities.FluidHandler.BLOCK, pos, null));
+        if (handler.isPresent()) {
+          handler.addListener(tankHandlerListener);
+          tankHandlers.put(pos, handler);
         }
       }
     }
@@ -177,9 +167,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
   @Override
   public void readFromTag(CompoundTag nbt) {
     super.readFromTag(nbt);
-    if (nbt.contains(TAG_LAST_FUEL, Tag.TAG_COMPOUND)) {
-      lastPos = NbtUtils.readBlockPos(nbt.getCompound(TAG_LAST_FUEL)).offset(parent.getBlockPos());
-    }
+    NbtUtils.readBlockPos(nbt, TAG_LAST_FUEL).ifPresent(pos -> lastPos = pos.offset(parent.getBlockPos()));
   }
 
   @Override
@@ -351,7 +339,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
         }
         // if this was our first fill, copy the resource
         if (totalFilled == filled) {
-          resource = new FluidStack(resource, resource.getAmount() - filled);
+          resource = resource.copyWithAmount(resource.getAmount() - filled);
         } else {
           resource.shrink(filled);
         }
@@ -379,7 +367,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
           if (drained.getAmount() >= resource.getAmount()) {
             break;
           }
-          resource = new FluidStack(resource, resource.getAmount() - drained.getAmount());
+          resource = resource.copyWithAmount(resource.getAmount() - drained.getAmount());
         } else {
           // resource is guaranteed a copy, and drainedSoFar is a newly created stack, both safe to mutate
           drainedSoFar.grow(drained.getAmount());
@@ -412,7 +400,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
           if (drained.getAmount() >= maxDrain) {
             break;
           }
-          toDrain = new FluidStack(drained, maxDrain - drained.getAmount());
+          toDrain = drained.copyWithAmount(maxDrain - drained.getAmount());
         }
       } else {
         // if we already drained some fluid, type sensitive and increase our results

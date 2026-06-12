@@ -3,7 +3,6 @@ package slimeknights.tconstruct.library.tools.helper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 
-import static net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb;
 
 /**
  * Utinet.minecraft.world.damagesource.CombatRulesation logic
@@ -65,6 +64,13 @@ public class ArmorUtil {
     return damage / (1f - (Mth.clamp(enchantModifiers, 0f, 20f) / 25f));
   }
 
+  /** Copy of the pre-1.21 {@link net.minecraft.world.damagesource.CombatRules#getDamageAfterAbsorb} formula, as the new version requires entity context */
+  private static float legacyDamageAfterAbsorb(float damage, float totalArmor, float toughnessAttribute) {
+    float f = 2.0F + toughnessAttribute / 4.0F;
+    float f1 = Mth.clamp(totalArmor - damage / f, totalArmor * 0.2F, 20.0F);
+    return damage * (1.0F - f1 / 25.0F);
+  }
+
   /** Same as {@link #getDamageForEvent(float, float, float, float, float, float)} but sets the cap to 20f */
   public static float getDamageForEvent(float originalDamage, float armor, float toughness, float vanillaModifiers, float finalModifiers) {
     return getDamageForEvent(originalDamage, armor, toughness, vanillaModifiers, finalModifiers, 20f);
@@ -92,7 +98,7 @@ public class ArmorUtil {
     float damage = originalDamage;
     // if there is no armor value though, no work is needed
     if (armor > 0) {
-      damage = getDamageAfterAbsorb(damage, armor, toughness);
+      damage = legacyDamageAfterAbsorb(damage, armor, toughness);
     }
 
     // next, we want to apply our modifiers bonus M(x), it works out to be a reduction between 0 and 80%

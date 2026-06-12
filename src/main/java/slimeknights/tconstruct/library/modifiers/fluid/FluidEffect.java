@@ -30,6 +30,13 @@ public interface FluidEffect<C extends FluidEffectContext> extends IHaveLoader, 
   /** Effect that does nothing, useful for conditionals. */
   FluidEffect<FluidEffectContext> EMPTY = simple(((fluid, scale, context, action) -> 0));
 
+  /** Gets the custom data tag from a fluid stack, replacement for the removed fluid NBT in 1.21. May be null if no custom data is set. */
+  @javax.annotation.Nullable
+  static net.minecraft.nbt.CompoundTag getFluidTag(FluidStack fluid) {
+    net.minecraft.world.item.component.CustomData data = fluid.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+    return data == null ? null : data.copyTag();
+  }
+
   /** Registry for fluid effect loaders */
   GenericLoaderRegistry<FluidEffect<? super FluidEffectContext.Block>> BLOCK_EFFECTS = new GenericLoaderRegistry<>("Fluid block effect", EMPTY, false);
   /** Registry for fluid effect loaders */
@@ -74,7 +81,7 @@ public interface FluidEffect<C extends FluidEffectContext> extends IHaveLoader, 
     BlockState state = context.getBlockState();
     if (level.isFull() && state.getBlock() instanceof WeatheringCopper copper) {
       if (action.execute() && context.getLevel() instanceof ServerLevel world) {
-        copper.applyChangeOverTime(state, world, context.getBlockPos(), world.getRandom());
+        copper.changeOverTime(state, world, context.getBlockPos(), world.getRandom());
       }
       return 1;
     }

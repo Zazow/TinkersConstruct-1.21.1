@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import slimeknights.tconstruct.TConstruct;
 
@@ -28,6 +29,13 @@ public class TinkerDataComponents {
    */
   public static final Supplier<DataComponentType<CompoundTag>> TOOL_DATA = DATA_COMPONENTS.registerComponentType(
     "tool_data", builder -> builder.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.TRUSTED_COMPOUND_TAG));
+
+  /**
+   * Fluid contained in a fluid container item (tank items, lanterns, copper cans).
+   * Always stored relative to a single item; stack-size scaling happens in the fluid handlers.
+   */
+  public static final Supplier<DataComponentType<SimpleFluidContent>> FLUID_CONTENT = DATA_COMPONENTS.registerComponentType(
+    "fluid_content", builder -> builder.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
 
   public static void register(IEventBus bus) {
     DATA_COMPONENTS.register(bus);

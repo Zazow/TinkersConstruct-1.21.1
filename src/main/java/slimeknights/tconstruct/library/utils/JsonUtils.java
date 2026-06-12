@@ -27,4 +27,28 @@ public class JsonUtils {
   public static JsonObject withType(ResourceLocation type) {
     return withLocation("type", type);
   }
+
+  /** Parses a condition from JSON, replacement for the removed crafting helper method */
+  public static net.neoforged.neoforge.common.conditions.ICondition readCondition(com.google.gson.JsonElement json) {
+    return net.neoforged.neoforge.common.conditions.ICondition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+      .getOrThrow(com.google.gson.JsonSyntaxException::new);
+  }
+
+  /** Serializes a condition to JSON, replacement for the removed crafting helper method */
+  public static com.google.gson.JsonElement serializeCondition(net.neoforged.neoforge.common.conditions.ICondition condition) {
+    return net.neoforged.neoforge.common.conditions.ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, condition)
+      .getOrThrow(com.google.gson.JsonSyntaxException::new);
+  }
+
+  /** Parses a list of conditions from JSON, replacement for the removed crafting helper method */
+  public static java.util.List<net.neoforged.neoforge.common.conditions.ICondition> readConditionList(com.google.gson.JsonElement json) {
+    return net.neoforged.neoforge.common.conditions.ICondition.LIST_CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+      .getOrThrow(com.google.gson.JsonSyntaxException::new);
+  }
+
+  /** Serializes a list of conditions to JSON, replacement for the removed crafting helper method */
+  public static com.google.gson.JsonElement serializeConditions(java.util.List<net.neoforged.neoforge.common.conditions.ICondition> conditions) {
+    return net.neoforged.neoforge.common.conditions.ICondition.LIST_CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, conditions)
+      .getOrThrow(com.google.gson.JsonSyntaxException::new);
+  }
 }

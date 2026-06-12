@@ -1,18 +1,19 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.core.registries.BuiltInRegistries;
-import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.common.IngredientLoadable;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.field.LoadableField;
@@ -52,19 +53,33 @@ public class TippingCastingRecipe extends PotionCastingRecipe {
     if (super.matches(inv, level) && ModifierUtil.getModifierLevel(stack, modifier) > 0) {
       // must also have a specific potion, it's what we are going to copy
       // but it can't match what is already on the stack
-      CompoundTag fluidTag = inv.getFluidTag();
-      return fluidTag != null && fluidTag.contains(PotionUtils.TAG_POTION, Tag.TAG_STRING)
-        && !ModifierUtil.getPersistentString(stack, modifier).equals(fluidTag.getString(PotionUtils.TAG_POTION));
+      Holder<Potion> potion = getPotion(inv);
+      return potion != null && !ModifierUtil.getPersistentString(stack, modifier.getId()).equals(getPotionId(potion));
     }
     return false;
   }
 
+  /** Gets the potion from the container's fluid data, or null if no potion */
+  @javax.annotation.Nullable
+  private static Holder<Potion> getPotion(ICastingContainer inv) {
+    java.util.Optional<? extends PotionContents> contents = inv.getFluidData().get(DataComponents.POTION_CONTENTS);
+    if (contents != null && contents.isPresent()) {
+      return contents.get().potion().orElse(null);
+    }
+    return null;
+  }
+
+  /** Gets the string ID for the given potion */
+  private static String getPotionId(Holder<Potion> potion) {
+    return potion.unwrapKey().map(key -> key.location().toString()).orElse("");
+  }
+
   @Override
-  public ItemStack assemble(ICastingContainer inv, RegistryAccess access) {
+  public ItemStack assemble(ICastingContainer inv, HolderLookup.Provider access) {
     ItemStack result = inv.getStack().copy();
-    CompoundTag tag = inv.getFluidTag();
-    if (tag != null) {
-      ToolStack.from(result).getPersistentData().putString(modifier, tag.getString(PotionUtils.TAG_POTION));
+    Holder<Potion> potion = getPotion(inv);
+    if (potion != null) {
+      ToolStack.from(result).getPersistentData().putString(modifier.getId(), getPotionId(potion));
     }
     return result;
   }
@@ -79,22 +94,20 @@ public class TippingCastingRecipe extends PotionCastingRecipe {
       List<ItemStack> tools = Arrays.stream(bottle.getItems())
         .map(stack -> IDisplayModifierRecipe.withModifiers(IModifiableDisplay.getDisplayStack(stack), List.of(new ModifierEntry(modifier, 1))))
         .toList();
-      displayRecipes = BuiltInRegistries.POTION.getValues().stream()
-        .filter(potion -> potion != Potions.EMPTY)
+      displayRecipes = BuiltInRegistries.POTION.holders()
         .map(potion -> {
           // add the potion to the tool list
-          String id = Loadables.POTION.getString(potion);
+          String id = getPotionId(potion);
           List<ItemStack> results = tools.stream().map(stack -> {
             ToolStack tool = ToolStack.copyFrom(stack);
-            tool.getPersistentData().putString(modifier, id);
+            tool.getPersistentData().putString(modifier.getId(), id);
             return tool.copyStack(stack);
           }).toList();
           // add the potion to the fluid
-          CompoundTag fluidNBT = new CompoundTag();
-          fluidNBT.putString(PotionUtils.TAG_POTION, id);
+          DataComponentPatch potionData = DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, new PotionContents(potion)).build();
           // create the recipe
           return new DisplayCastingRecipe(getId(), getType(), tools, fluid.getFluids().stream()
-            .map(fluid -> new FluidStack(fluid.getFluid(), fluid.getAmount(), fluidNBT))
+            .map(fluid -> new FluidStack(fluid.getFluidHolder(), fluid.getAmount(), potionData))
             .toList(),
             results, coolingTime, true);
         }).toList();

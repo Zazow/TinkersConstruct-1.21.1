@@ -19,6 +19,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import slimeknights.tconstruct.common.TinkerAttachments;
+import slimeknights.tconstruct.common.TinkerItemCapabilities;
 import slimeknights.tconstruct.common.TinkerModule;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
@@ -102,6 +103,8 @@ public class TConstruct {
     TinkerItemDisplays.init();
     MaterialRegistry.init();
     // base
+    bus.addListener(TinkerItemCapabilities::register);
+    bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent e) -> slimeknights.tconstruct.common.TinkerBlockCapabilities.register(e));
     bus.register(new TinkerCommons());
     bus.register(new TinkerMaterials());
     bus.register(new TinkerEffects());

@@ -23,9 +23,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ICondition.IContext;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -108,8 +108,8 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
 
   /** List of tag to modifier mappings to try */
   private Map<TagKey<Enchantment>, Modifier> enchantmentTagMap = Collections.emptyMap();
-  /** Mapping from enchantment to modifiers, for conversions */
-  private Map<Enchantment,Modifier> enchantmentMap = Collections.emptyMap();
+  /** Mapping from enchantment to modifiers, for conversions. Keyed by resource key since enchantments are data driven in 1.21. */
+  private Map<ResourceKey<Enchantment>,Modifier> enchantmentMap = Collections.emptyMap();
 
   /** If true, dynamic modifiers have been loaded from datapacks, so its safe to fetch dynamic modifiers */
   @Getter
@@ -133,7 +133,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
 
   /** Fires the modifier registry event */
   private void fireRegistryEvent() {
-    ModLoader.get().runEventGenerator(ModifierRegistrationEvent::new);
+    ModLoader.runEventGenerator(ModifierRegistrationEvent::new);
     modifiersRegistered = true;
   }
 
@@ -245,15 +245,16 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
               if (optional) {
                 key = key.substring(0, key.length() - 1);
               }
-              Enchantment enchantment = BuiltInRegistries.ENCHANTMENT.get(ResourceLocation.parse(key));
-              if (enchantment == null) {
+              ResourceLocation enchantmentId = ResourceLocation.tryParse(key);
+              if (enchantmentId == null) {
                 if (optional) {
-                  TConstruct.LOG.debug("Skipping modifier " + modifierId + " due to unknown optional enchantment " + key);
+                  TConstruct.LOG.debug("Skipping modifier " + modifierId + " due to invalid optional enchantment " + key);
                   continue;
                 }
                 throw new JsonSyntaxException("Invalid enchantment ID " + key + " for modifier " + modifierId);
               }
-              enchantmentMap.put(enchantment, modifier);
+              // enchantments are data driven in 1.21, so we cannot validate existence here
+              enchantmentMap.put(ResourceKey.create(Registries.ENCHANTMENT, enchantmentId), modifier);
             }
           } catch (RuntimeException e) {
             log.info("Invalid enchantment to modifier mapping", e);
@@ -297,7 +298,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
       }
 
       // conditions
-      if (json.has("condition") && !CraftingHelper.getCondition(GsonHelper.getAsJsonObject(json, "condition")).test(conditionContext)) {
+      if (json.has("condition") && !slimeknights.tconstruct.library.utils.JsonUtils.readCondition(GsonHelper.getAsJsonObject(json, "condition")).test(conditionContext)) {
         return null;
       }
 
@@ -312,7 +313,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
   }
 
   /** Updates the modifiers from the server */
-  void updateModifiersFromServer(Map<ModifierId,Modifier> modifiers, Map<TagKey<Modifier>,List<Modifier>> tags, Map<Enchantment,Modifier> enchantmentMap, Map<TagKey<Enchantment>,Modifier> enchantmentTagMappings) {
+  void updateModifiersFromServer(Map<ModifierId,Modifier> modifiers, Map<TagKey<Modifier>,List<Modifier>> tags, Map<ResourceKey<Enchantment>,Modifier> enchantmentMap, Map<TagKey<Enchantment>,Modifier> enchantmentTagMappings) {
     this.dynamicModifiers = modifiers;
     this.dynamicModifiersLoaded = true;
     this.tags = tags;
@@ -356,20 +357,26 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
    * @param enchantment  Enchantment
    * @return Closest modifier to the enchantment, or null if no match
    */
-  @SuppressWarnings("deprecation")  // eventually it won't be if we move away from forge
   @Nullable
-  public Modifier get(Enchantment enchantment) {
+  public Modifier get(Holder<Enchantment> enchantment) {
     // if we saw it before, return the last value
-    if (enchantmentMap.containsKey(enchantment)) {
-      return enchantmentMap.get(enchantment);
+    Optional<ResourceKey<Enchantment>> key = enchantment.unwrapKey();
+    if (key.isPresent() && enchantmentMap.containsKey(key.get())) {
+      return enchantmentMap.get(key.get());
     }
     // did not find, check the tags
     for (Entry<TagKey<Enchantment>,Modifier> mapping : enchantmentTagMap.entrySet()) {
-      if (RegistryHelper.contains(BuiltInRegistries.ENCHANTMENT, mapping.getKey(), enchantment)) {
+      if (enchantment.is(mapping.getKey())) {
         return mapping.getValue();
       }
     }
     return null;
+  }
+
+  /** Gets the modifier for the given enchantment key, ignoring tag mappings */
+  @Nullable
+  public Modifier get(ResourceKey<Enchantment> enchantment) {
+    return enchantmentMap.get(enchantment);
   }
 
   /** Checks if the given modifier has an enchantment equivelent */
@@ -377,14 +384,14 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
     return enchantmentMap.containsValue(modifier) || enchantmentTagMap.containsValue(modifier);
   }
 
-  /** Gets a stream of all enchantments that match the given modifiers */
-  @SuppressWarnings("deprecation")  // eventually it won't be if we move away from forge
-  public Stream<Enchantment> getEquivalentEnchantments(Predicate<ModifierId> modifiers) {
+  /** Gets a stream of all enchantments that match the given modifiers. Requires registry access to resolve tags since enchantments are data driven in 1.21. */
+  public Stream<Holder<Enchantment>> getEquivalentEnchantments(Predicate<ModifierId> modifiers, net.minecraft.core.HolderLookup.Provider registries) {
     Predicate<Entry<?,Modifier>> predicate = entry -> modifiers.test(entry.getValue().getId());
+    net.minecraft.core.HolderLookup.RegistryLookup<Enchantment> lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
     return Stream.concat(
-      enchantmentMap.entrySet().stream().filter(predicate).map(Entry::getKey),
-      enchantmentTagMap.entrySet().stream().filter(predicate).flatMap(entry -> RegistryHelper.getTagValueStream(BuiltInRegistries.ENCHANTMENT, entry.getKey()))
-    ).distinct().sorted(Comparator.comparing(enchantment -> Objects.requireNonNull(BuiltInRegistries.ENCHANTMENT.getKey(enchantment))));
+      enchantmentMap.entrySet().stream().filter(predicate).map(entry -> (Holder<Enchantment>)lookup.get(entry.getKey()).orElse(null)).filter(Objects::nonNull),
+      enchantmentTagMap.entrySet().stream().filter(predicate).flatMap(entry -> lookup.get(entry.getKey()).map(net.minecraft.core.HolderSet.Named::stream).orElse(Stream.empty()))
+    ).distinct().sorted(Comparator.comparing(enchantment -> enchantment.unwrapKey().orElseThrow().location()));
   }
 
   /** Gets a list of all modifier IDs */
@@ -392,7 +399,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
     // filter out redirects (redirects are any modifiers where the ID does not match the key
     return Stream.concat(staticModifiers.entrySet().stream(), dynamicModifiers.entrySet().stream())
                  .filter(entry -> entry.getKey().equals(entry.getValue().getId()))
-                 .map(Entry::getKey);
+                 .map(entry -> entry.getKey().getId());
   }
 
   /** Gets a stream of all modifier values */
@@ -478,7 +485,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
      * @param modifier  Modifier instance
      */
     public void registerStatic(ModifierId name, Modifier modifier) {
-      checkModNamespace(name);
+      checkModNamespace(name.getId());
 
       // should not include under both types
       if (expectedDynamicModifiers.contains(name)) {
@@ -498,7 +505,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
      * @param name  Modifier name
      */
     public void registerExpected(ModifierId name) {
-      checkModNamespace(name);
+      checkModNamespace(name.getId());
 
       // should not include under both types
       if (staticModifiers.containsKey(name)) {

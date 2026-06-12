@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 
 import java.util.Random;
@@ -107,7 +106,7 @@ public abstract class RandomItem {
 
   /** Reads the object from the packet buffer */
   public static RandomItem read(FriendlyByteBuf buffer) {
-    ItemOutput result = ItemOutput.read(buffer);
+    ItemOutput result = ItemOutput.read((net.minecraft.network.RegistryFriendlyByteBuf) buffer);
     RandomType type = buffer.readEnum(RandomType.class);
     switch (type) {
       case RANGE -> {
@@ -141,7 +140,7 @@ public abstract class RandomItem {
           return ItemStack.EMPTY;
         }
       }
-      return ItemHandlerHelper.copyStackWithSize(result, newCount);
+      return result.copyWithCount(newCount);
     }
 
     @Override
@@ -163,7 +162,7 @@ public abstract class RandomItem {
 
     @Override
     public void write(FriendlyByteBuf buffer) {
-      result.write(buffer);
+      result.write((net.minecraft.network.RegistryFriendlyByteBuf) buffer);
       buffer.writeEnum(RandomType.RANGE);
       buffer.writeVarInt(minCount);
     }
@@ -206,7 +205,7 @@ public abstract class RandomItem {
 
     @Override
     public void write(FriendlyByteBuf buffer) {
-      result.write(buffer);
+      result.write((net.minecraft.network.RegistryFriendlyByteBuf) buffer);
       buffer.writeEnum(RandomType.CHANCE);
       buffer.writeFloat(chance);
     }

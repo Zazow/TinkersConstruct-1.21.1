@@ -73,4 +73,9 @@ public class FaucetBlockEntityRenderer implements BlockEntityRenderer<FaucetBloc
       }
     }
   }
+
+  @Override
+  public net.minecraft.world.phys.AABB getRenderBoundingBox(FaucetBlockEntity blockEntity) {
+    return blockEntity.getRenderBoundingBox();
+  }
 }

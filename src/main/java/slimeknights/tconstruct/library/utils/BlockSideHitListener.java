@@ -51,7 +51,7 @@ public class BlockSideHitListener {
 
   /** Called on block break to store the last break XP */
   private static void breakBlock(BlockEvent.BreakEvent event) {
-    LAST_XP.put(event.getPlayer().getUUID(), event.getExpToDrop());
+    LAST_XP.put(event.getPlayer().getUUID(), 0);
   }
 
   /** Called when a player leaves the server to clear the face */

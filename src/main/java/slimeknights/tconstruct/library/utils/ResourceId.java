@@ -43,6 +43,11 @@ public abstract class ResourceId implements Comparable<ResourceId> {
     return location;
   }
 
+  /** Gets this ID as a plain resource location. Alias for {@link #getId()} for types where getId has another meaning. */
+  public ResourceLocation location() {
+    return location;
+  }
+
   public String getNamespace() {
     return location.getNamespace();
   }

@@ -1,23 +1,33 @@
 package slimeknights.tconstruct.library.tools.definition;
 
+import lombok.Getter;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import slimeknights.mantle.registration.object.IdAwareObject;
 import slimeknights.tconstruct.library.tools.item.armor.DummyArmorMaterial;
 
 import javax.annotation.Nullable;
 
-/** Armor material that doubles as a container for tool definitions for each armor slot */
-public class ModifiableArmorMaterial extends DummyArmorMaterial {
+/** Armor material that doubles as a container for tool definitions for each armor slot. Since 1.21 this wraps a direct armor material holder instead of implementing the interface. */
+public class ModifiableArmorMaterial implements IdAwareObject {
   /** Array of all four armor slot types */
   public static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
+  @Getter
+  private final ResourceLocation id;
+  /** Backing armor material holder, stats are all 0 as we handle stats through tool definitions */
+  @Getter
+  private final Holder<ArmorMaterial> material;
   /** Array of slot index to tool definition for the slot */
   private final ToolDefinition[] armorDefinitions;
 
   private ModifiableArmorMaterial(ResourceLocation id, SoundEvent equipSound, ToolDefinition... armorDefinitions) {
-    super(id, equipSound);
+    this.id = id;
+    this.material = DummyArmorMaterial.createHolder(id, equipSound);
     if (armorDefinitions.length != 4) {
       throw new IllegalArgumentException("Must have an armor definition for each slot");
     }
@@ -36,6 +46,11 @@ public class ModifiableArmorMaterial extends DummyArmorMaterial {
   /** Creates a modifiable armor material, creates tool definition for all four armor slots */
   public static ModifiableArmorMaterial create(ResourceLocation id, SoundEvent equipSound) {
     return create(id, equipSound, ArmorItem.Type.values());
+  }
+
+  /** Gets the name of this material, for legacy callers */
+  public String getName() {
+    return id.toString();
   }
 
   /**

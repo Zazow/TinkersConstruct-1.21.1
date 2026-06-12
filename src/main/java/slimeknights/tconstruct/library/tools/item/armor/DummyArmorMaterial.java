@@ -1,62 +1,21 @@
 package slimeknights.tconstruct.library.tools.item.armor;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.item.ArmorItem.Type;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
-import slimeknights.mantle.registration.object.IdAwareObject;
 
-/** Armor material that returns 0 except for name, since we bypass all the usages */
-@RequiredArgsConstructor
-@Getter
-// TODO 1.21: ArmorMaterial is now a record; port usages to Holder<ArmorMaterial>
-public class DummyArmorMaterial implements IdAwareObject {
-  private final ResourceLocation id;
-  private final SoundEvent equipSound;
+import java.util.List;
+import java.util.Map;
 
-  @Override
-  public String getName() {
-    return id.toString();
-  }
+/** Armor material that returns 0 for stats, since we bypass all the usages. Since 1.21 armor materials are records, so this is just a factory. */
+public class DummyArmorMaterial {
+  private DummyArmorMaterial() {}
 
-
-  /* Required dummy methods */
-
-  @Override
-  @Deprecated
-  public int getDurabilityForType(Type pType) {
-    return 0;
-  }
-
-  @Override
-  @Deprecated
-  public int getDefenseForType(Type pType) {
-    return 0;
-  }
-
-  @Override
-  public int getEnchantmentValue() {
-    return 0;
-  }
-
-  @Override
-  @Deprecated
-  public Ingredient getRepairIngredient() {
-    return Ingredient.EMPTY;
-  }
-
-  @Override
-  @Deprecated
-  public float getToughness() {
-    return 0;
-  }
-
-  @Override
-  @Deprecated
-  public float getKnockbackResistance() {
-    return 0;
+  /** Creates a direct holder for a dummy armor material with the given ID and equip sound */
+  public static Holder<ArmorMaterial> createHolder(ResourceLocation id, SoundEvent equipSound) {
+    return Holder.direct(new ArmorMaterial(Map.of(), 0, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(equipSound), () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(id)), 0, 0));
   }
 }

@@ -143,7 +143,7 @@ public interface IDisplayModifierRecipe extends IModifierRecipe {
   /* Gets a copy of the stack with the given modifiers */
   static ItemStack withModifiers(ItemStack stack, int maxSize, List<ModifierEntry> modifierList, Consumer<ModDataNBT> persistentDataConsumer) {
     ItemStack output = stack.copyWithCount(Math.min(stack.getMaxStackSize(), maxSize));
-    CompoundTag nbt = output.getOrCreateTag();
+    CompoundTag nbt = output.getOrDefault(slimeknights.tconstruct.common.registration.TinkerDataComponents.TOOL_DATA.get(), new CompoundTag()).copy();
 
     // build modifiers list
     // go through the builder to ensure they are merged properly
@@ -164,6 +164,7 @@ public interface IDisplayModifierRecipe extends IModifierRecipe {
     }
     nbt.put(ToolStack.TAG_VOLATILE_MOD_DATA, volatileNBT);
     nbt.put(ToolStack.TAG_PERSISTENT_MOD_DATA, persistentNBT);
+    output.set(slimeknights.tconstruct.common.registration.TinkerDataComponents.TOOL_DATA.get(), nbt);
 
     return output;
   }

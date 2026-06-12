@@ -136,4 +136,9 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
   public boolean shouldRenderOffScreen(HeatingStructureBlockEntity tile) {
     return tile.getBlockState().getValue(ControllerBlock.IN_STRUCTURE) && tile.getStructure() != null;
   }
+
+  @Override
+  public net.minecraft.world.phys.AABB getRenderBoundingBox(HeatingStructureBlockEntity blockEntity) {
+    return blockEntity.getRenderBoundingBox();
+  }
 }

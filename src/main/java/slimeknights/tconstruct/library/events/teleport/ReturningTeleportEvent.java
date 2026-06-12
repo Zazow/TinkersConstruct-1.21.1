@@ -2,11 +2,10 @@ package slimeknights.tconstruct.library.events.teleport;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
-import net.neoforged.bus.api.Cancelable;
+import net.neoforged.bus.api.ICancellableEvent;
 
 /** Event fired when {@link slimeknights.tconstruct.shared.TinkerEffects#returning} teleport triggers */
-@Cancelable
-public class ReturningTeleportEvent extends EntityTeleportEvent {
+public class ReturningTeleportEvent extends EntityTeleportEvent implements ICancellableEvent {
   public ReturningTeleportEvent(LivingEntity entity, double targetX, double targetY, double targetZ) {
     super(entity, targetX, targetY, targetZ);
   }

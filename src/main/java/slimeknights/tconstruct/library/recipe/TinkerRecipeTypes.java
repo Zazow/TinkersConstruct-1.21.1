@@ -61,11 +61,11 @@ public class TinkerRecipeTypes {
    * @return  Registered recipe type
    */
   static <T extends Recipe<?>> RegistryObject<RecipeType<T>> register(String name) {
-    return TYPES.register(name, () -> new RecipeType<>() {
+    return RegistryObject.of(TYPES.<RecipeType<T>>register(name, () -> new RecipeType<>() {
       @Override
       public String toString() {
         return TConstruct.MOD_ID + ":" + name;
       }
-    });
+    }));
   }
 }

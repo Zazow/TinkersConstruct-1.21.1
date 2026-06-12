@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingTickEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import slimeknights.tconstruct.common.Sounds;
 
@@ -20,7 +20,7 @@ public class SlimeBounceHandler {
 
   /** Registers event handlers */
   public static void init() {
-    NeoForge.EVENT_BUS.addListener(SlimeBounceHandler::onLivingTick);
+    NeoForge.EVENT_BUS.addListener(EntityTickEvent.Post.class, SlimeBounceHandler::onLivingTick);
     NeoForge.EVENT_BUS.addListener(SlimeBounceHandler::serverStopping);
   }
 
@@ -58,8 +58,10 @@ public class SlimeBounceHandler {
   }
 
   /** Called on living tick to preserve momentum and bounce */
-  private static void onLivingTick(LivingTickEvent event) {
-    LivingEntity entity = event.getEntity();
+  private static void onLivingTick(EntityTickEvent.Post event) {
+    if (!(event.getEntity() instanceof LivingEntity entity)) {
+      return;
+    }
     BounceInfo info = BOUNCING_ENTITIES.get(entity);
 
     // if we have info for this entity, time to work

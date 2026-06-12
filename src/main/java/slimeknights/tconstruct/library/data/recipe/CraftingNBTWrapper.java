@@ -1,49 +1,48 @@
 package slimeknights.tconstruct.library.data.recipe;
 
-import com.google.gson.JsonObject;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import slimeknights.mantle.data.loadable.common.NBTLoadable;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import slimeknights.tconstruct.TConstruct;
 
 import javax.annotation.Nullable;
-import java.util.function.Consumer;
 
-/** Helper to add NBT to vanilla recipes. Forge adds support but not the builders */
-public record CraftingNBTWrapper(FinishedRecipe recipe, CompoundTag nbt) implements FinishedRecipe {
-  @Override
-  public void serializeRecipeData(JsonObject json) {
-    recipe.serializeRecipeData(json);
-    JsonObject result = GsonHelper.getAsJsonObject(json, "result");
-    result.add("nbt", NBTLoadable.DISALLOW_STRING.serialize(nbt));
-  }
+/** Helper to add NBT to vanilla recipe results. Since 1.21 this applies the tag as custom data components on the result stack. */
+public class CraftingNBTWrapper {
+  private CraftingNBTWrapper() {}
 
-  @Override
-  public ResourceLocation getId() {
-    return recipe.getId();
-  }
+  /** Creates a wrapped consumer, adding the given NBT to the recipe result */
+  public static RecipeOutput wrap(RecipeOutput base, CompoundTag nbt) {
+    return new RecipeOutput() {
+      @Override
+      public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+        if (recipe instanceof ShapedRecipe shaped) {
+          ItemStack result = shaped.getResultItem(null).copy();
+          CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> tag.merge(nbt));
+          recipe = new ShapedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, result, shaped.showNotification());
+        } else if (recipe instanceof ShapelessRecipe shapeless) {
+          ItemStack result = shapeless.getResultItem(null).copy();
+          CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> tag.merge(nbt));
+          recipe = new ShapelessRecipe(shapeless.getGroup(), shapeless.category(), result, shapeless.getIngredients());
+        } else {
+          TConstruct.LOG.error("Cannot add NBT to recipe {} of type {}", id, recipe.getClass().getName());
+        }
+        base.accept(id, recipe, advancement, conditions);
+      }
 
-  @Override
-  public RecipeSerializer<?> getType() {
-    return recipe.getType();
-  }
-
-  @Nullable
-  @Override
-  public JsonObject serializeAdvancement() {
-    return recipe.serializeAdvancement();
-  }
-
-  @Nullable
-  @Override
-  public ResourceLocation getAdvancementId() {
-    return recipe.getAdvancementId();
-  }
-
-  /** Creates a wrapped consumer, adding the given NBT */
-  public static Consumer<FinishedRecipe> wrap(Consumer<FinishedRecipe> base, CompoundTag nbt) {
-    return recipe -> base.accept(new CraftingNBTWrapper(recipe, nbt));
+      @Override
+      public Advancement.Builder advancement() {
+        return base.advancement();
+      }
+    };
   }
 }

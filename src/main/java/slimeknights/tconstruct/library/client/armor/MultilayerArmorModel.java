@@ -37,7 +37,11 @@ public class MultilayerArmorModel extends AbstractArmorModel {
   }
 
   @Override
-  public void renderToBuffer(PoseStack matrices, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+  public void renderToBuffer(PoseStack matrices, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    float red = net.minecraft.util.FastColor.ARGB32.red(color) / 255f;
+    float green = net.minecraft.util.FastColor.ARGB32.green(color) / 255f;
+    float blue = net.minecraft.util.FastColor.ARGB32.blue(color) / 255f;
+    float alpha = net.minecraft.util.FastColor.ARGB32.alpha(color) / 255f;
     if (this.base != null && buffer != null) {
       boolean armorGlint = hasGlint;
       boolean wingGlint = hasGlint;

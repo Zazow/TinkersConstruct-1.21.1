@@ -16,13 +16,11 @@ public class SearedDrainBlock extends RetexturedOrientableSmelteryBlock {
     super(properties, DrainBlockEntity::new);
   }
 
-  @SuppressWarnings("deprecation")
-  @Deprecated
   @Override
-  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+  protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (FluidTransferHelper.interactWithTank(world, pos, player, hand, hit.getDirection(), state.getValue(FACING).getOpposite())) {
-      return InteractionResult.SUCCESS;
+      return net.minecraft.world.ItemInteractionResult.SUCCESS;
     }
-    return InteractionResult.PASS;
+    return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
   }
 }

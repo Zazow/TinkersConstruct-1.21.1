@@ -5,8 +5,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.common.ForgeHooks;
-import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import slimeknights.mantle.util.LazyOptional;
 import java.util.function.Consumer;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -42,17 +41,8 @@ public class SolidFuelModule extends FuelModule {
 
   @Override
   protected void resetHandler(@Nullable LazyOptional<?> source) {
-    // if the source is either of our handlers, clear both listeners to ensure cleanest refetc
+    // if the source is either of our handlers, clear both listeners to ensure cleanest refetch
     if (source == null || source == itemHandler || source == fluidHandler) {
-      // remove listeners for efficiency, but we have to skip removing the listener that caused this
-      if (Util.isForge()) {
-        if (itemHandler != null && itemHandler != source) {
-          itemHandler.removeListener(itemListener);
-        }
-        if (fluidHandler != null && fluidHandler != source) {
-          fluidHandler.removeListener(fluidListener);
-        }
-      }
       itemHandler = null;
       fluidHandler = null;
     }
@@ -69,7 +59,7 @@ public class SolidFuelModule extends FuelModule {
   private int trySolidFuel(IItemHandler handler, boolean consume) {
     for (int i = 0; i < handler.getSlots(); i++) {
       ItemStack stack = handler.getStackInSlot(i);
-      int time = ForgeHooks.getBurnTime(stack, TinkerRecipeTypes.FUEL.get()) / 4;
+      int time = stack.getBurnTime(TinkerRecipeTypes.FUEL.get()) / 4;
       if (time > 0) {
         MeltingFuel solid = MeltingFuelLookup.getSolid();
         if (consume) {
@@ -111,18 +101,13 @@ public class SolidFuelModule extends FuelModule {
     if (fluidHandler != null && itemHandler != null) {
       return;
     }
-    BlockEntity te = getLevel().getBlockEntity(fuelPos);
+    Level world = getLevel();
+    BlockEntity te = world.getBlockEntity(fuelPos);
     if (te != null) {
       // first, identify a capability that has what we need
       // on the chance both are present, we prioritize fluid; we don't expect that to change
-      fluidHandler = te.getCapability(ForgeCapabilities.FLUID_HANDLER);
-      if (fluidHandler.isPresent()) {
-        fluidHandler.addListener(fluidListener);
-      }
-      itemHandler = te.getCapability(ForgeCapabilities.ITEM_HANDLER);
-      if (itemHandler.isPresent()) {
-        itemHandler.addListener(itemListener);
-      }
+      fluidHandler = LazyOptional.ofNullable(world.getCapability(Capabilities.FluidHandler.BLOCK, fuelPos, null));
+      itemHandler = LazyOptional.ofNullable(world.getCapability(Capabilities.ItemHandler.BLOCK, fuelPos, null));
     } else {
       fluidHandler = LazyOptional.empty();
       itemHandler = LazyOptional.empty();

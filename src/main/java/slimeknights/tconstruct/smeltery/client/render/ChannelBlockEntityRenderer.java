@@ -114,4 +114,9 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
 			RenderingHelper.renderFaucetFluids(world, pos, Direction.DOWN, matrices, builder, still, flowing, color, light);
 		}
 	}
+
+  @Override
+  public net.minecraft.world.phys.AABB getRenderBoundingBox(ChannelBlockEntity blockEntity) {
+    return blockEntity.getRenderBoundingBox();
+  }
 }

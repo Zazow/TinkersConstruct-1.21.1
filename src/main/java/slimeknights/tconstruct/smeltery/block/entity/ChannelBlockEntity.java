@@ -4,6 +4,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -11,10 +12,8 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.capabilities.Capability;
-import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import slimeknights.mantle.util.LazyOptional;
-import java.util.function.Consumer;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -43,22 +42,15 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 	/** Channel internal tank */
 	private final ChannelTank tank = new ChannelTank(FaucetBlockEntity.MB_PER_TICK * 4, this);
 	/** Handler to return from channel top */
-	private final LazyOptional<IFluidHandler> topHandler = LazyOptional.of(() -> new FillOnlyFluidHandler(tank));
+	private final IFluidHandler topHandler = new FillOnlyFluidHandler(tank);
 	/** Tanks for inserting on each side */
 	private final Map<Direction,IFluidHandler> sideTanks = Util.make(new EnumMap<>(Direction.class), map -> {
 		for (Direction direction : Plane.HORIZONTAL) {
 			map.put(direction, new ChannelSideTank(this, tank, direction));
 		}
 	});
-	/** Tanks for inserting on each side */
-	private final Map<Direction,LazyOptional<IFluidHandler>> sideHandlers = new EnumMap<>(Direction.class);
-	/** Tanks for alerting neighbors the given side is present */
-	private final Map<Direction,LazyOptional<IFluidHandler>> emptySideHandler = new EnumMap<>(Direction.class);
-
 	/** Cache of tanks on all neighboring sides */
 	private final Map<Direction,LazyOptional<IFluidHandler>> neighborTanks = new EnumMap<>(Direction.class);
-	/** Consumers to attach to each of the neighbors */
-	private final Map<Direction,Consumer<LazyOptional<IFluidHandler>>> neighborConsumers = new EnumMap<>(Direction.class);
 
   /** Ticker instance for this TE, serverside only */
   public static final BlockEntityTicker<ChannelBlockEntity> SERVER_TICKER = (level, pos, state, self) -> self.tick(state);
@@ -82,45 +74,32 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 		return this.tank.getFluid();
 	}
 
-	@Override
+	/** Render bounds for this channel, used by the block entity renderer */
 	public AABB getRenderBoundingBox() {
 		return new AABB(worldPosition.getX(), worldPosition.getY() - 1, worldPosition.getZ(), worldPosition.getX() + 1, worldPosition.getY() + 1, worldPosition.getZ() + 1);
 	}
 
-	/** Called when a capability invalidates to clear the given side */
-	private void invalidateSide(Direction side, LazyOptional<IFluidHandler> capability) {
-		if (!this.isRemoved()) {
-			if (neighborTanks.get(side) == capability) {
-				neighborTanks.remove(side);
-			}
-		}
-	}
-
-
 	/* Fluid handlers */
 
-	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+	/** Gets the fluid handler exposed on the given side, used by the capability registration */
+	@Nullable
+	public IFluidHandler getFluidHandler(@Nullable Direction side) {
 		// top side gets the insert direct
-    if (capability == ForgeCapabilities.FLUID_HANDLER) {
-      if (side == null || side == Direction.UP) {
-        return topHandler.cast();
-      }
-      // side tanks keep track of which side inserts
-      if (side != Direction.DOWN) {
-        ChannelConnection connection = getBlockState().getValue(ChannelBlock.DIRECTION_MAP.get(side));
-        if (connection == ChannelConnection.IN) {
-          return sideHandlers.computeIfAbsent(side, s -> LazyOptional.of(() -> sideTanks.get(s))).cast();
-        }
-        // for out, return an empty fluid handler so the block we are pouring into knows we support fluids, even though we disallow any interaction
-        // this will get invalidated when the connection goes back to in later
-        if (connection == ChannelConnection.OUT) {
-          return emptySideHandler.computeIfAbsent(side, s -> LazyOptional.of(() -> EmptyFluidHandler.INSTANCE)).cast();
-        }
-      }
-    }
-
-		return super.getCapability(capability, side);
+		if (side == null || side == Direction.UP) {
+			return topHandler;
+		}
+		// side tanks keep track of which side inserts
+		if (side != Direction.DOWN) {
+			ChannelConnection connection = getBlockState().getValue(ChannelBlock.DIRECTION_MAP.get(side));
+			if (connection == ChannelConnection.IN) {
+				return sideTanks.get(side);
+			}
+			// for out, return an empty fluid handler so the block we are pouring into knows we support fluids, even though we disallow any interaction
+			if (connection == ChannelConnection.OUT) {
+				return EmptyFluidHandler.INSTANCE;
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -130,16 +109,7 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 	 */
 	private LazyOptional<IFluidHandler> getNeighborHandlerUncached(Direction side) {
 		assert level != null;
-		// must have a TE with a fluid handler
-		BlockEntity te = level.getBlockEntity(worldPosition.relative(side));
-		if (te != null) {
-			LazyOptional<IFluidHandler> handler = te.getCapability(ForgeCapabilities.FLUID_HANDLER, side.getOpposite());
-			if (handler.isPresent()) {
-				handler.addListener(neighborConsumers.computeIfAbsent(side, s -> new WeakConsumerWrapper<>(this, (self, lazy) -> self.invalidateSide(s, lazy))));
-				return handler;
-			}
-		}
-		return LazyOptional.empty();
+		return LazyOptional.ofNullable(level.getCapability(Capabilities.FluidHandler.BLOCK, worldPosition.relative(side), side.getOpposite()));
 	}
 
 	/**
@@ -175,34 +145,10 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 			// if no longer flowing out, remove the neighbor tank
 			if (connection != ChannelConnection.OUT) {
 				neighborTanks.remove(Direction.DOWN);
-				// remove the empty handler, mostly so the neighbor knows to update
-				LazyOptional<IFluidHandler> handler = emptySideHandler.remove(side);
-				if (handler != null) {
-					handler.invalidate();
-				}
 			}
-			// remove the side handler, if we changed from out or from in the handler is no longer correct
-			if (connection != ChannelConnection.IN) {
-				LazyOptional<IFluidHandler> handler = sideHandlers.remove(side);
-				if (handler != null) {
-					handler.invalidate();
-				}
-			}
-		}
-	}
-
-	@Override
-	public void invalidateCaps() {
-		super.invalidateCaps();
-		topHandler.invalidate();
-		for (LazyOptional<IFluidHandler> handler : sideHandlers.values()) {
-			if (handler != null) {
-				handler.invalidate();
-			}
-		}
-		for (LazyOptional<IFluidHandler> handler : emptySideHandler.values()) {
-			if (handler != null) {
-				handler.invalidate();
+			// notify neighbors the exposed handler may have changed
+			if (level != null) {
+				level.invalidateCapabilities(worldPosition);
 			}
 		}
 	}
@@ -417,15 +363,15 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
   }
 
   @Override
-  protected void saveSynced(CompoundTag nbt) {
-    super.saveSynced(nbt);
+  protected void saveSynced(CompoundTag nbt, HolderLookup.Provider registries) {
+    super.saveSynced(nbt, registries);
     nbt.putByteArray(TAG_IS_FLOWING, isFlowing);
-    nbt.put(TAG_TANK, tank.writeToNBT(new CompoundTag()));
+    nbt.put(TAG_TANK, tank.writeToNBT(registries, new CompoundTag()));
   }
 
 	@Override
-	public void load(CompoundTag nbt) {
-		super.load(nbt);
+	public void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+		super.loadAdditional(nbt, registries);
 
 		// isFlowing
 		if (nbt.contains(TAG_IS_FLOWING)) {
@@ -445,6 +391,6 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 
 		// tank
 		CompoundTag tankTag = nbt.getCompound(TAG_TANK);
-		tank.readFromNBT(tankTag);
+		tank.readFromNBT(registries, tankTag);
 	}
 }
