@@ -106,7 +106,7 @@ public class TConstruct {
     bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent e) -> slimeknights.tconstruct.common.TinkerBlockCapabilities.register(e));
     bus.register(new TinkerCommons());
     bus.register(new TinkerMaterials());
-    bus.register(new TinkerEffects());
+    new TinkerEffects();
     bus.register(new TinkerGadgets());
     bus.register(new TinkerAttributes());
     // world
@@ -115,7 +115,7 @@ public class TConstruct {
     // tools
     bus.register(new TinkerTables());
     bus.register(new TinkerModifiers());
-    bus.register(new TinkerToolParts());
+    new TinkerToolParts();
     bus.register(new TinkerTools());
     // smeltery
     bus.register(new TinkerSmeltery());

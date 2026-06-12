@@ -2,22 +2,26 @@
   "type": "tconstruct:showcase",
   "title": "Aptitudes",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "abilities"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "abilities"
+      }
     }
   },
-  "tooltip": [ "Icône d’Emplacement d’Aptitude" ],
+  "tooltip": [
+    "Ic\u00f4ne d\u2019Emplacement d\u2019Aptitude"
+  ],
   "text": [
     {
-      "text": "Les aptitudes sont des modificateurs puissants qui transforment radicalement un outil. Des modificateurs comme Soyeux ou Auto-fonte sont notables car ils changent les effets du minage, tandis que le maniement double rend les outils beaucoup plus faciles à utiliser."
+      "text": "Les aptitudes sont des modificateurs puissants qui transforment radicalement un outil. Des modificateurs comme Soyeux ou Auto-fonte sont notables car ils changent les effets du minage, tandis que le maniement double rend les outils beaucoup plus faciles \u00e0 utiliser."
     },
     {
-      "text": "Presque tous les outils commencent avec un seul emplacement d’aptitude, et ne peuvent en recevoir que jusqu’à 2 de plus, alors choisis-les judicieusement."
+      "text": "Presque tous les outils commencent avec un seul emplacement d\u2019aptitude, et ne peuvent en recevoir que jusqu\u2019\u00e0 2 de plus, alors choisis-les judicieusement."
     },
     {
-      "text": "*Fonderie Suprême* de Thruul M’Gon propose une liste complète des aptitudes disponibles pour les outils, tout comme l’Encyclopédie du Bricolage.",
+      "text": "*Fonderie Supr\u00eame* de Thruul M\u2019Gon propose une liste compl\u00e8te des aptitudes disponibles pour les outils, tout comme l\u2019Encyclop\u00e9die du Bricolage.",
       "paragraph": true
     }
   ]

@@ -178,7 +178,12 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
     }
     ResourceLocation advancementId = this.buildOptionalAdvancement(id, "casting");
     if (modifier != null) {
-      saveRecipe(consumer, id, new TippingCastingRecipe(recipeSerializer, id, group, bottle, fluid, coolingTime, modifier), advancementId);
+      // the serializer determines the concrete class; with codec serialization the instance must match it
+      if (recipeSerializer == TinkerSmeltery.basinTipClearingRecipeSerializer.get() || recipeSerializer == TinkerSmeltery.tableTipClearingRecipeSerializer.get()) {
+        saveRecipe(consumer, id, new TipClearingCastingRecipe(recipeSerializer, id, group, bottle, fluid, coolingTime, modifier), advancementId);
+      } else {
+        saveRecipe(consumer, id, new TippingCastingRecipe(recipeSerializer, id, group, bottle, fluid, coolingTime, modifier), advancementId);
+      }
     } else {
       saveRecipe(consumer, id, new PotionCastingRecipe(recipeSerializer, id, group, bottle, fluid, result, coolingTime), advancementId);
     }

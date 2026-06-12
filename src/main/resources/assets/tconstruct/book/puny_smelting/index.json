@@ -30,42 +30,99 @@
   {
     "name": "melee_harvest_materials",
     "data": "no-load",
-    "extraData": { "tconstruct:material_tier": { "type": "tconstruct:melee_harvest", "tier": 2, "predicate": {
-      "type": "mantle:or",
-      "predicates": [
-        { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" },
-        { "type": "mantle:load_condition", "conditions": [{ "type": "mantle:tag_filled", "tag": "tconstruct:whitestone_ingots" }], "if_true": { "type": "tconstruct:id", "id": "tconstruct:whitestone" }}
-      ]
-    }}},
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:melee_harvest",
+        "tier": 2,
+        "predicate": {
+          "type": "mantle:or",
+          "predicates": [
+            {
+              "type": "mantle:inverted",
+              "inverted_type": "mantle:tag",
+              "tag": "tconstruct:book/distant"
+            },
+            {
+              "type": "mantle:load_condition",
+              "conditions": [
+                {
+                  "type": "mantle:tag_filled",
+                  "tag": "tconstruct:whitestone_ingots"
+                }
+              ],
+              "if_true": {
+                "type": "tconstruct:id",
+                "id": "tconstruct:whitestone"
+              }
+            }
+          ]
+        }
+      }
+    },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:small_axe_head",
-        "nbt": { "Material": "tconstruct:seared_stone" }
+        "type": "neoforge:components",
+        "items": "tconstruct:small_axe_head",
+        "components": {
+          "tconstruct:tool_data": {
+            "Material": "tconstruct:seared_stone"
+          }
+        }
       }
     }
   },
   {
     "name": "ranged_materials",
     "data": "no-load",
-    "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ranged", "tier": 2, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:ranged",
+        "tier": 2,
+        "predicate": {
+          "type": "mantle:inverted",
+          "inverted_type": "mantle:tag",
+          "tag": "tconstruct:book/distant"
+        }
+      }
+    },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:bow_grip",
-        "nbt": { "Material": "tconstruct:slimewood" }
+        "type": "neoforge:components",
+        "items": "tconstruct:bow_grip",
+        "components": {
+          "tconstruct:tool_data": {
+            "Material": "tconstruct:slimewood"
+          }
+        }
       }
     }
   },
   {
     "name": "armor_materials",
     "data": "no-load",
-    "extraData": { "tconstruct:material_tier": { "type": "tconstruct:armor", "tier": { "min": 0, "max": 2 }, "predicate":  { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" } } },
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:armor",
+        "tier": {
+          "min": 0,
+          "max": 2
+        },
+        "predicate": {
+          "type": "mantle:inverted",
+          "inverted_type": "mantle:tag",
+          "tag": "tconstruct:book/distant"
+        }
+      }
+    },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:leggings_plating",
-        "nbt": { "Material": "tconstruct:gold" }
+        "type": "neoforge:components",
+        "items": "tconstruct:leggings_plating",
+        "components": {
+          "tconstruct:tool_data": {
+            "Material": "tconstruct:gold"
+          }
+        }
       }
     }
   },
@@ -73,15 +130,17 @@
     "name": "armor",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:travelers_chestplate",
-        "nbt": {
-          "tic_broken": false,
-          "tic_display": true,
-          "tic_materials": [
-            "tconstruct:ui_render#extra_large",
-            "tconstruct:ui_render#handle"
-          ]
+        "type": "neoforge:components",
+        "items": "tconstruct:travelers_chestplate",
+        "components": {
+          "tconstruct:tool_data": {
+            "tic_broken": false,
+            "tic_display": true,
+            "tic_materials": [
+              "tconstruct:ui_render#extra_large",
+              "tconstruct:ui_render#handle"
+            ]
+          }
         }
       }
     },
@@ -92,7 +151,11 @@
     },
     "data": "no-load",
     "extraData": {
-      "tconstruct:load_tools": { "tag": "tconstruct:modifiable/book_armor/puny_smelting", "path": "armor", "sort": false }
+      "tconstruct:load_tools": {
+        "tag": "tconstruct:modifiable/book_armor/puny_smelting",
+        "path": "armor",
+        "sort": false
+      }
     }
   },
   {
@@ -100,10 +163,12 @@
     "data": "sections/upgrades.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:creative_slot",
-        "nbt": {
-          "slot": "upgrades"
+        "type": "neoforge:components",
+        "items": "tconstruct:creative_slot",
+        "components": {
+          "tconstruct:tool_data": {
+            "slot": "upgrades"
+          }
         }
       }
     }
@@ -113,10 +178,12 @@
     "data": "sections/slotless.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:creative_slot",
-        "nbt": {
-          "slot": "slotless"
+        "type": "neoforge:components",
+        "items": "tconstruct:creative_slot",
+        "components": {
+          "tconstruct:tool_data": {
+            "slot": "slotless"
+          }
         }
       }
     }

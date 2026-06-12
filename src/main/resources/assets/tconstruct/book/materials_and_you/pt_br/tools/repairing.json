@@ -4,50 +4,58 @@
   "grid": [
     [
       {
-        "type": "forge:nbt",
-        "item": "tconstruct:pickaxe",
-        "nbt": {
-          "tic_broken": false,
-          "tic_display": true,
-          "Damage": 70,
-          "tic_materials": [
-            "tconstruct:ui_render#head",
-            "tconstruct:ui_render#handle",
-            "tconstruct:ui_render#extra"
-          ],
-          "tic_stats": {
-            "tconstruct:durability": 100
+        "type": "neoforge:components",
+        "items": "tconstruct:pickaxe",
+        "components": {
+          "tconstruct:tool_data": {
+            "tic_broken": false,
+            "tic_display": true,
+            "Damage": 70,
+            "tic_materials": [
+              "tconstruct:ui_render#head",
+              "tconstruct:ui_render#handle",
+              "tconstruct:ui_render#extra"
+            ],
+            "tic_stats": {
+              "tconstruct:durability": 100
+            }
           }
         }
       },
       {
-        "type": "forge:nbt",
-        "item": "tconstruct:repair_kit",
-        "nbt": {
-          "tic_display": true,
-          "Material": "tconstruct:ui_render#head"
+        "type": "neoforge:components",
+        "items": "tconstruct:repair_kit",
+        "components": {
+          "tconstruct:tool_data": {
+            "tic_display": true,
+            "Material": "tconstruct:ui_render#head"
+          }
         }
       }
     ]
   ],
   "result": {
-    "type": "forge:nbt",
-    "item": "tconstruct:pickaxe",
-    "nbt": {
-      "tic_broken": false,
-      "tic_display": true,
-      "Damage": 10,
-      "tic_materials": [
-        "tconstruct:ui_render#head",
-        "tconstruct:ui_render#handle",
-        "tconstruct:ui_render#extra"
-      ],
-      "tic_stats": { "tconstruct:durability": 100 }
+    "type": "neoforge:components",
+    "items": "tconstruct:pickaxe",
+    "components": {
+      "tconstruct:tool_data": {
+        "tic_broken": false,
+        "tic_display": true,
+        "Damage": 10,
+        "tic_materials": [
+          "tconstruct:ui_render#head",
+          "tconstruct:ui_render#handle",
+          "tconstruct:ui_render#extra"
+        ],
+        "tic_stats": {
+          "tconstruct:durability": 100
+        }
+      }
     }
   },
   "description": [
     {
-      "text": "Para reparar ferramentas, basta colocar a ferramenta na Estação do Tinker ou na Bigorna do Tinker com o material da cabeça.  Como alternativa, você pode usar kits de reparo, que funcionam tanto nas mesas de trabalho quanto ao clicar com o botão direito diretamente na ferramenta!"
+      "text": "Para reparar ferramentas, basta colocar a ferramenta na Esta\u00e7\u00e3o do Tinker ou na Bigorna do Tinker com o material da cabe\u00e7a.  Como alternativa, voc\u00ea pode usar kits de reparo, que funcionam tanto nas mesas de trabalho quanto ao clicar com o bot\u00e3o direito diretamente na ferramenta!"
     }
-	]
+  ]
 }

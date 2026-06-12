@@ -1,53 +1,61 @@
 {
-  "title": "Réparation",
+  "title": "R\u00e9paration",
   "grid_size": "small",
   "grid": [
     [
       {
-        "type": "forge:nbt",
-        "item": "tconstruct:pickaxe",
-        "nbt": {
-          "tic_broken": false,
-          "tic_display": true,
-          "Damage": 70,
-          "tic_materials": [
-            "tconstruct:ui_render#head",
-            "tconstruct:ui_render#handle",
-            "tconstruct:ui_render#extra"
-          ],
-          "tic_stats": {
-            "tconstruct:durability": 100
+        "type": "neoforge:components",
+        "items": "tconstruct:pickaxe",
+        "components": {
+          "tconstruct:tool_data": {
+            "tic_broken": false,
+            "tic_display": true,
+            "Damage": 70,
+            "tic_materials": [
+              "tconstruct:ui_render#head",
+              "tconstruct:ui_render#handle",
+              "tconstruct:ui_render#extra"
+            ],
+            "tic_stats": {
+              "tconstruct:durability": 100
+            }
           }
         }
       },
       {
-        "type": "forge:nbt",
-        "item": "tconstruct:repair_kit",
-        "nbt": {
-          "tic_display": true,
-          "Material": "tconstruct:ui_render#head"
+        "type": "neoforge:components",
+        "items": "tconstruct:repair_kit",
+        "components": {
+          "tconstruct:tool_data": {
+            "tic_display": true,
+            "Material": "tconstruct:ui_render#head"
+          }
         }
       }
     ]
   ],
   "result": {
-    "type": "forge:nbt",
-    "item": "tconstruct:pickaxe",
-    "nbt": {
-      "tic_broken": false,
-      "tic_display": true,
-      "Damage": 10,
-      "tic_materials": [
-        "tconstruct:ui_render#head",
-        "tconstruct:ui_render#handle",
-        "tconstruct:ui_render#extra"
-      ],
-      "tic_stats": { "tconstruct:durability": 100 }
+    "type": "neoforge:components",
+    "items": "tconstruct:pickaxe",
+    "components": {
+      "tconstruct:tool_data": {
+        "tic_broken": false,
+        "tic_display": true,
+        "Damage": 10,
+        "tic_materials": [
+          "tconstruct:ui_render#head",
+          "tconstruct:ui_render#handle",
+          "tconstruct:ui_render#extra"
+        ],
+        "tic_stats": {
+          "tconstruct:durability": 100
+        }
+      }
     }
   },
   "description": [
     {
-      "text": "Pour réparer les outils, place simplement l’outil dans l’Atelier du Bricoleur ou l’Enclume du Bricoleur avec le matériau de la tête. Sinon, tu peux utiliser des kits de réparation, qui fonctionnent aussi bien dans une table de craft qu’en faisant un clic droit directement sur l’outil !"
+      "text": "Pour r\u00e9parer les outils, place simplement l\u2019outil dans l\u2019Atelier du Bricoleur ou l\u2019Enclume du Bricoleur avec le mat\u00e9riau de la t\u00eate. Sinon, tu peux utiliser des kits de r\u00e9paration, qui fonctionnent aussi bien dans une table de craft qu\u2019en faisant un clic droit directement sur l\u2019outil !"
     }
-	]
+  ]
 }

@@ -1,24 +1,28 @@
 {
   "type": "tconstruct:showcase",
-  "title": "无槽位强化",
+  "title": "\u65e0\u69fd\u4f4d\u5f3a\u5316",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "slotless"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "slotless"
+      }
     }
   },
-  "tooltip": [ "无槽位图标" ],
+  "tooltip": [
+    "\u65e0\u69fd\u4f4d\u56fe\u6807"
+  ],
   "text": [
     {
-      "text": "无槽位强化不像其他强化一样需要强化槽。但这也意味着这些强化要么有些折衷的属性，要么效果不明显。"
+      "text": "\u65e0\u69fd\u4f4d\u5f3a\u5316\u4e0d\u50cf\u5176\u4ed6\u5f3a\u5316\u4e00\u6837\u9700\u8981\u5f3a\u5316\u69fd\u3002\u4f46\u8fd9\u4e5f\u610f\u5473\u7740\u8fd9\u4e9b\u5f3a\u5316\u8981\u4e48\u6709\u4e9b\u6298\u8877\u7684\u5c5e\u6027\uff0c\u8981\u4e48\u6548\u679c\u4e0d\u660e\u663e\u3002"
     },
     {
-      "text": "值得注意的是，“额外强化”虽是一种无槽位强化，但是它能给予更多强化槽。许多东西都能给予升级槽，我还听说有些东西还能提供更多的能力槽。",
+      "text": "\u503c\u5f97\u6ce8\u610f\u7684\u662f\uff0c\u201c\u989d\u5916\u5f3a\u5316\u201d\u867d\u662f\u4e00\u79cd\u65e0\u69fd\u4f4d\u5f3a\u5316\uff0c\u4f46\u662f\u5b83\u80fd\u7ed9\u4e88\u66f4\u591a\u5f3a\u5316\u69fd\u3002\u8bb8\u591a\u4e1c\u897f\u90fd\u80fd\u7ed9\u4e88\u5347\u7ea7\u69fd\uff0c\u6211\u8fd8\u542c\u8bf4\u6709\u4e9b\u4e1c\u897f\u8fd8\u80fd\u63d0\u4f9b\u66f4\u591a\u7684\u80fd\u529b\u69fd\u3002",
       "paragraph": true
     },
     {
-      "text": "Thruul M'Gon所著的《入门熔炼术》有着一整套 工具可加持的无槽位强化列表，《工匠大百科》 也有介绍。",
+      "text": "Thruul M'Gon\u6240\u8457\u7684\u300a\u5165\u95e8\u7194\u70bc\u672f\u300b\u6709\u7740\u4e00\u6574\u5957 \u5de5\u5177\u53ef\u52a0\u6301\u7684\u65e0\u69fd\u4f4d\u5f3a\u5316\u5217\u8868\uff0c\u300a\u5de5\u5320\u5927\u767e\u79d1\u300b \u4e5f\u6709\u4ecb\u7ecd\u3002",
       "paragraph": true
     }
   ]

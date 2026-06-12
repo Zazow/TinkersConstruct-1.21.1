@@ -2,22 +2,26 @@
   "type": "tconstruct:showcase",
   "title": "Yetenekler",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "abilities"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "abilities"
+      }
     }
   },
-  "tooltip": [ "Yetenek Yuvası İmgesi" ],
+  "tooltip": [
+    "Yetenek Yuvas\u0131 \u0130mgesi"
+  ],
   "text": [
     {
-      "text": "Yetenekler aracı gözle görülür bir biçimde değiştiren güçlü değiştiricilerdir. Çifte kullanma araçları tutmasını kolaylaştırırken ipeksi ve kendiliğinden ergitme gibi değiştiriciler blokları çıkarma etkilerini gözle görülür biçimde değiştirir. "
+      "text": "Yetenekler arac\u0131 g\u00f6zle g\u00f6r\u00fcl\u00fcr bir bi\u00e7imde de\u011fi\u015ftiren g\u00fc\u00e7l\u00fc de\u011fi\u015ftiricilerdir. \u00c7ifte kullanma ara\u00e7lar\u0131 tutmas\u0131n\u0131 kolayla\u015ft\u0131r\u0131rken ipeksi ve kendili\u011finden ergitme gibi de\u011fi\u015ftiriciler bloklar\u0131 \u00e7\u0131karma etkilerini g\u00f6zle g\u00f6r\u00fcl\u00fcr bi\u00e7imde de\u011fi\u015ftirir. "
     },
     {
-      "text": "Neredeyse bütün araçlar bir yetenek yuvasıyla başlar ve yalnızca 1 kez daha alabiliyorsun yani yeteneğini akıllıca seç."
+      "text": "Neredeyse b\u00fct\u00fcn ara\u00e7lar bir yetenek yuvas\u0131yla ba\u015flar ve yaln\u0131zca 1 kez daha alabiliyorsun yani yetene\u011fini ak\u0131ll\u0131ca se\u00e7."
     },
     {
-      "text": "Thruul M'Gon'un Yavuz Kallama kitabı, Onarıcının Bilgiliği kitabı ile birlikte araçlar için kullanılabilir yeteneklerin tümü sıralanmış biçimde bulunmaktadır.",
+      "text": "Thruul M'Gon'un Yavuz Kallama kitab\u0131, Onar\u0131c\u0131n\u0131n Bilgili\u011fi kitab\u0131 ile birlikte ara\u00e7lar i\u00e7in kullan\u0131labilir yeteneklerin t\u00fcm\u00fc s\u0131ralanm\u0131\u015f bi\u00e7imde bulunmaktad\u0131r.",
       "paragraph": true
     }
   ]

@@ -206,14 +206,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .build(consumer, prefix(TinkerTables.scorchedAnvil, folder));
 
     // tool forge - just a humor recipe
-    RecipeOutput toolForge;
-    {
-      CompoundTag nbt = new CompoundTag();
-      CompoundTag display = new CompoundTag();
-      display.putString("Name", Component.Serializer.toJson(Component.translatable("block.tconstruct.tool_forge"), slimeknights.tconstruct.library.utils.Util.getRegistryAccess() != null ? slimeknights.tconstruct.library.utils.Util.getRegistryAccess() : net.minecraft.core.RegistryAccess.EMPTY));
-      nbt.put("display", display);
-      toolForge = CraftingNBTWrapper.wrap(consumer, nbt);
-    }
+    RecipeOutput toolForge = CraftingNBTWrapper.wrapName(consumer, Component.translatable("block.tconstruct.tool_forge"));
     ShapedRetexturedRecipeBuilder.fromShaped(
       ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.tinkersAnvil)
         .define('m', TinkerTags.Items.ANVIL_METAL)

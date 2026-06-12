@@ -2,22 +2,26 @@
   "type": "tconstruct:showcase",
   "title": "Modificateurs Sans Emplacement",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "slotless"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "slotless"
+      }
     }
   },
-  "tooltip": [ "Icône Sans Emplacement" ],
+  "tooltip": [
+    "Ic\u00f4ne Sans Emplacement"
+  ],
   "text": [
     {
-      "text": "Les modificateurs sans emplacement ne nécessitent aucun emplacement, contrairement aux autres types de modificateurs. Cela signifie généralement que le modificateur comporte un inconvénient ou que son effet est mineur."
+      "text": "Les modificateurs sans emplacement ne n\u00e9cessitent aucun emplacement, contrairement aux autres types de modificateurs. Cela signifie g\u00e9n\u00e9ralement que le modificateur comporte un inconv\u00e9nient ou que son effet est mineur."
     },
     {
-      "text": "Un type notable de modificateurs sans emplacement est celui des modificateurs bonus, qui octroient des emplacements de modificateurs supplémentaires. Beaucoup permettent d’obtenir plus d’emplacements d’amélioration, et on dit que certains permettent même d’obtenir des emplacements d’aptitude supplémentaires."
+      "text": "Un type notable de modificateurs sans emplacement est celui des modificateurs bonus, qui octroient des emplacements de modificateurs suppl\u00e9mentaires. Beaucoup permettent d\u2019obtenir plus d\u2019emplacements d\u2019am\u00e9lioration, et on dit que certains permettent m\u00eame d\u2019obtenir des emplacements d\u2019aptitude suppl\u00e9mentaires."
     },
     {
-      "text": "Le livret *Fonderie Minuscule* de Thruul M’Gon contient une liste complète des modificateurs sans emplacement disponibles pour les outils, tout comme l’Encyclopédie du Bricolage.",
+      "text": "Le livret *Fonderie Minuscule* de Thruul M\u2019Gon contient une liste compl\u00e8te des modificateurs sans emplacement disponibles pour les outils, tout comme l\u2019Encyclop\u00e9die du Bricolage.",
       "paragraph": true
     }
   ]

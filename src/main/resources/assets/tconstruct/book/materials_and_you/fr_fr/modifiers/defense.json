@@ -1,23 +1,27 @@
 {
   "type": "tconstruct:showcase",
-  "title": "Modificateurs Défensifs",
+  "title": "Modificateurs D\u00e9fensifs",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "defense"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "defense"
+      }
     }
   },
-  "tooltip": [ "Icône d’Emplacement de Défense" ],
+  "tooltip": [
+    "Ic\u00f4ne d\u2019Emplacement de D\u00e9fense"
+  ],
   "text": [
     {
-      "text": "Les modificateurs défensifs sont un type de modificateur exclusif à l’armure, améliorant la protection contre certaines menaces comme le feu ou le recul. Ils offrent une autre manière de personnaliser l’armure, car la plupart des types d’armures n’ont pas de caractéristiques de matériau."
+      "text": "Les modificateurs d\u00e9fensifs sont un type de modificateur exclusif \u00e0 l\u2019armure, am\u00e9liorant la protection contre certaines menaces comme le feu ou le recul. Ils offrent une autre mani\u00e8re de personnaliser l\u2019armure, car la plupart des types d\u2019armures n\u2019ont pas de caract\u00e9ristiques de mat\u00e9riau."
     },
     {
-      "text": "En général, les armures disposant de nombreux emplacements de défense commencent avec moins d’emplacements d’amélioration, ce qui signifie que la fonctionnalité est sacrifiée au profit de la protection."
+      "text": "En g\u00e9n\u00e9ral, les armures disposant de nombreux emplacements de d\u00e9fense commencent avec moins d\u2019emplacements d\u2019am\u00e9lioration, ce qui signifie que la fonctionnalit\u00e9 est sacrifi\u00e9e au profit de la protection."
     },
     {
-      "text": "*Fonderie Suprême* contient également une liste complète des modificateurs défensifs disponibles pour les outils, tout comme l’Encyclopédie du Bricolage.",
+      "text": "*Fonderie Supr\u00eame* contient \u00e9galement une liste compl\u00e8te des modificateurs d\u00e9fensifs disponibles pour les outils, tout comme l\u2019Encyclop\u00e9die du Bricolage.",
       "paragraph": true
     }
   ]

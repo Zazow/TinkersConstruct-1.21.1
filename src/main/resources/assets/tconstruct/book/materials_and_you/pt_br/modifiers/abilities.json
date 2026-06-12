@@ -2,22 +2,26 @@
   "type": "tconstruct:showcase",
   "title": "Habilidades",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "abilities"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "abilities"
+      }
     }
   },
-  "tooltip": [ "Ícone do Slot de Habilidade" ],
+  "tooltip": [
+    "\u00cdcone do Slot de Habilidade"
+  ],
   "text": [
     {
-      "text": "As habilidades são modificadores poderosos que mudam drasticamente uma ferramenta. Modificadores como 'Sedoso' e 'Auto-Fundição' são notáveis, pois ambos alteram os efeitos da mineração de blocos, enquanto a 'Dupla Empunhadura' torna as ferramentas muito mais fáceis de manusear."
+      "text": "As habilidades s\u00e3o modificadores poderosos que mudam drasticamente uma ferramenta. Modificadores como 'Sedoso' e 'Auto-Fundi\u00e7\u00e3o' s\u00e3o not\u00e1veis, pois ambos alteram os efeitos da minera\u00e7\u00e3o de blocos, enquanto a 'Dupla Empunhadura' torna as ferramentas muito mais f\u00e1ceis de manusear."
     },
     {
-      "text": "Quase todas as ferramentas começam com um único slot de habilidade e podem receber até 2 adicionais, então escolha as habilidades com sabedoria."
+      "text": "Quase todas as ferramentas come\u00e7am com um \u00fanico slot de habilidade e podem receber at\u00e9 2 adicionais, ent\u00e3o escolha as habilidades com sabedoria."
     },
     {
-      "text": "No livro 'Fundições Poderosas' de Thruul M'Gon tem uma lista completa de habilidades disponíveis para as ferramentas, juntamente com a 'Enciclopédia do Tinkerando'.",
+      "text": "No livro 'Fundi\u00e7\u00f5es Poderosas' de Thruul M'Gon tem uma lista completa de habilidades dispon\u00edveis para as ferramentas, juntamente com a 'Enciclop\u00e9dia do Tinkerando'.",
       "paragraph": true
     }
   ]

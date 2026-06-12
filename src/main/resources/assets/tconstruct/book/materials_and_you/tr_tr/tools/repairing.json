@@ -1,22 +1,24 @@
 {
-  "title": "Onarım",
+  "title": "Onar\u0131m",
   "grid_size": "small",
   "grid": [
     [
       {
-        "type": "forge:nbt",
-        "item": "tconstruct:pickaxe",
-        "nbt": {
-          "tic_broken": false,
-          "tic_display": true,
-          "Damage": 70,
-          "tic_materials": [
-            "tconstruct:ui_render#head",
-            "tconstruct:ui_render#handle",
-            "tconstruct:ui_render#extra"
-          ],
-          "tic_stats": {
-            "tconstruct:durability": 100
+        "type": "neoforge:components",
+        "items": "tconstruct:pickaxe",
+        "components": {
+          "tconstruct:tool_data": {
+            "tic_broken": false,
+            "tic_display": true,
+            "Damage": 70,
+            "tic_materials": [
+              "tconstruct:ui_render#head",
+              "tconstruct:ui_render#handle",
+              "tconstruct:ui_render#extra"
+            ],
+            "tic_stats": {
+              "tconstruct:durability": 100
+            }
           }
         }
       },
@@ -24,23 +26,27 @@
     ]
   ],
   "result": {
-    "type": "forge:nbt",
-    "item": "tconstruct:pickaxe",
-    "nbt": {
-      "tic_broken": false,
-      "tic_display": true,
-      "Damage": 10,
-      "tic_materials": [
-        "tconstruct:ui_render#head",
-        "tconstruct:ui_render#handle",
-        "tconstruct:ui_render#extra"
-      ],
-      "tic_stats": { "tconstruct:durability": 100 }
+    "type": "neoforge:components",
+    "items": "tconstruct:pickaxe",
+    "components": {
+      "tconstruct:tool_data": {
+        "tic_broken": false,
+        "tic_display": true,
+        "Damage": 10,
+        "tic_materials": [
+          "tconstruct:ui_render#head",
+          "tconstruct:ui_render#handle",
+          "tconstruct:ui_render#extra"
+        ],
+        "tic_stats": {
+          "tconstruct:durability": 100
+        }
+      }
     }
   },
   "description": [
     {
-      "text": "Araçlarının kırılmasını istemiyorsan onları onarmak önemli bir iştir. Onarıcı İstasyonuna veya Onarcı Örsüne araç ve baş/sac malzemesini koy ve o onarılacaktır. Farklı olarak çalışma masasında da kullanılabilir onarım takımını da kullanabilirsin!",
+      "text": "Ara\u00e7lar\u0131n\u0131n k\u0131r\u0131lmas\u0131n\u0131 istemiyorsan onlar\u0131 onarmak \u00f6nemli bir i\u015ftir. Onar\u0131c\u0131 \u0130stasyonuna veya Onarc\u0131 \u00d6rs\u00fcne ara\u00e7 ve ba\u015f/sac malzemesini koy ve o onar\u0131lacakt\u0131r. Farkl\u0131 olarak \u00e7al\u0131\u015fma masas\u0131nda da kullan\u0131labilir onar\u0131m tak\u0131m\u0131n\u0131 da kullanabilirsin!",
       "paragraph": true
     }
   ]

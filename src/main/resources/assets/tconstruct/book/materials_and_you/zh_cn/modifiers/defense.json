@@ -1,24 +1,28 @@
 {
   "type": "tconstruct:showcase",
-  "title": "防御强化",
+  "title": "\u9632\u5fa1\u5f3a\u5316",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "defense"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "defense"
+      }
     }
   },
-  "tooltip": [ "防御槽图标" ],
+  "tooltip": [
+    "\u9632\u5fa1\u69fd\u56fe\u6807"
+  ],
   "text": [
     {
-      "text": "“防御”是一种专用于盔甲的特殊强化，增强对于特殊攻击，诸如火焰、击退等的保护。因为绝大多数类型的盔甲都缺乏材料特性，这算是提供了另一种自定义盔甲的途径。"
+      "text": "\u201c\u9632\u5fa1\u201d\u662f\u4e00\u79cd\u4e13\u7528\u4e8e\u76d4\u7532\u7684\u7279\u6b8a\u5f3a\u5316\uff0c\u589e\u5f3a\u5bf9\u4e8e\u7279\u6b8a\u653b\u51fb\uff0c\u8bf8\u5982\u706b\u7130\u3001\u51fb\u9000\u7b49\u7684\u4fdd\u62a4\u3002\u56e0\u4e3a\u7edd\u5927\u591a\u6570\u7c7b\u578b\u7684\u76d4\u7532\u90fd\u7f3a\u4e4f\u6750\u6599\u7279\u6027\uff0c\u8fd9\u7b97\u662f\u63d0\u4f9b\u4e86\u53e6\u4e00\u79cd\u81ea\u5b9a\u4e49\u76d4\u7532\u7684\u9014\u5f84\u3002"
     },
     {
-      "text": "同许多其他的强化一样，加持防御强化会消耗防御槽。很显然，盔甲的防御槽越多，那么升级槽也就越少，这算是牺牲了功能而获得了保护。",
+      "text": "\u540c\u8bb8\u591a\u5176\u4ed6\u7684\u5f3a\u5316\u4e00\u6837\uff0c\u52a0\u6301\u9632\u5fa1\u5f3a\u5316\u4f1a\u6d88\u8017\u9632\u5fa1\u69fd\u3002\u5f88\u663e\u7136\uff0c\u76d4\u7532\u7684\u9632\u5fa1\u69fd\u8d8a\u591a\uff0c\u90a3\u4e48\u5347\u7ea7\u69fd\u4e5f\u5c31\u8d8a\u5c11\uff0c\u8fd9\u7b97\u662f\u727a\u7272\u4e86\u529f\u80fd\u800c\u83b7\u5f97\u4e86\u4fdd\u62a4\u3002",
       "paragraph": true
     },
-	 {
-      "text": "《大师熔炼术》有着一整套工具可加持的防御强化列表，《工匠大百科》也有介绍。",
+    {
+      "text": "\u300a\u5927\u5e08\u7194\u70bc\u672f\u300b\u6709\u7740\u4e00\u6574\u5957\u5de5\u5177\u53ef\u52a0\u6301\u7684\u9632\u5fa1\u5f3a\u5316\u5217\u8868\uff0c\u300a\u5de5\u5320\u5927\u767e\u79d1\u300b\u4e5f\u6709\u4ecb\u7ecd\u3002",
       "paragraph": true
     }
   ]

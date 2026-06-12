@@ -22,6 +22,9 @@ public class ModifiableArmorMaterial implements IdAwareObject {
   /** Backing armor material holder, stats are all 0 as we handle stats through tool definitions */
   @Getter
   private final Holder<ArmorMaterial> material;
+  /** The four humanoid armor types, excluding 1.21's BODY animal armor which tinker armor does not support */
+  public static final ArmorItem.Type[] ARMOR_TYPES = {ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS};
+
   /** Array of slot index to tool definition for the slot */
   private final ToolDefinition[] armorDefinitions;
 
@@ -45,7 +48,8 @@ public class ModifiableArmorMaterial implements IdAwareObject {
 
   /** Creates a modifiable armor material, creates tool definition for all four armor slots */
   public static ModifiableArmorMaterial create(ResourceLocation id, SoundEvent equipSound) {
-    return create(id, equipSound, ArmorItem.Type.values());
+    // deliberately not Type.values(): 1.21 added BODY (animal armor) which tinker armor does not support
+    return create(id, equipSound, ARMOR_TYPES);
   }
 
   /** Gets the name of this material, for legacy callers */

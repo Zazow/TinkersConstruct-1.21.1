@@ -1,24 +1,28 @@
 {
   "type": "tconstruct:showcase",
-  "title": "升級強化",
+  "title": "\u5347\u7d1a\u5f37\u5316",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "upgrades"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "upgrades"
+      }
     }
   },
-  "tooltip": [ "升級槽圖示" ],
+  "tooltip": [
+    "\u5347\u7d1a\u69fd\u5716\u793a"
+  ],
   "text": [
     {
-      "text": "「升級」是對工具的標準改進。它們通常是通過使用某個物品並「轉移」它的一些特有品質來做到的，比如紅石可以讓工具有更快的速度。"
+      "text": "\u300c\u5347\u7d1a\u300d\u662f\u5c0d\u5de5\u5177\u7684\u6a19\u6e96\u6539\u9032\u3002\u5b83\u5011\u901a\u5e38\u662f\u901a\u904e\u4f7f\u7528\u67d0\u500b\u7269\u54c1\u4e26\u300c\u8f49\u79fb\u300d\u5b83\u7684\u4e00\u4e9b\u7279\u6709\u54c1\u8cea\u4f86\u505a\u5230\u7684\uff0c\u6bd4\u5982\u7d05\u77f3\u53ef\u4ee5\u8b93\u5de5\u5177\u6709\u66f4\u5feb\u7684\u901f\u5ea6\u3002"
     },
     {
-      "text": "「升級」需要使用升級槽。大多數工具初始擁有3到4個升級槽，可以通過其他強化可以獲得更多的升級槽。",
+      "text": "\u300c\u5347\u7d1a\u300d\u9700\u8981\u4f7f\u7528\u5347\u7d1a\u69fd\u3002\u5927\u591a\u6578\u5de5\u5177\u521d\u59cb\u64c1\u67093\u52304\u500b\u5347\u7d1a\u69fd\uff0c\u53ef\u4ee5\u901a\u904e\u5176\u4ed6\u5f37\u5316\u53ef\u4ee5\u7372\u5f97\u66f4\u591a\u7684\u5347\u7d1a\u69fd\u3002",
       "paragraph": true
     },
     {
-      "text": "Thruul M'Gon所著的《入門熔鍊術》有著一整套 可用於工具的升級列表，《工匠大百科》也有 介紹。",
+      "text": "Thruul M'Gon\u6240\u8457\u7684\u300a\u5165\u9580\u7194\u934a\u8853\u300b\u6709\u8457\u4e00\u6574\u5957 \u53ef\u7528\u65bc\u5de5\u5177\u7684\u5347\u7d1a\u5217\u8868\uff0c\u300a\u5de5\u5320\u5927\u767e\u79d1\u300b\u4e5f\u6709 \u4ecb\u7d39\u3002",
       "paragraph": true
     }
   ]

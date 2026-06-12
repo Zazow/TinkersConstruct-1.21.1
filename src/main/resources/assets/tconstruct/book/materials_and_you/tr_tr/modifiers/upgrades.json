@@ -1,23 +1,27 @@
 {
   "type": "tconstruct:showcase",
-  "title": "Yükseltmeler",
+  "title": "Y\u00fckseltmeler",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "upgrades"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "upgrades"
+      }
     }
   },
-  "tooltip": [ "Yükseltme Yuvası İmgesi" ],
+  "tooltip": [
+    "Y\u00fckseltme Yuvas\u0131 \u0130mgesi"
+  ],
   "text": [
     {
-      "text": "Yükseltmeler aracın olağan gelişimleridir. Genelde bir eşyayı uygulayarak ve onun bazı büyü niteliklerini 'bulaştırarak' yapılır, örneğin redstone araçları hızlı yapar. "
+      "text": "Y\u00fckseltmeler arac\u0131n ola\u011fan geli\u015fimleridir. Genelde bir e\u015fyay\u0131 uygulayarak ve onun baz\u0131 b\u00fcy\u00fc niteliklerini 'bula\u015ft\u0131rarak' yap\u0131l\u0131r, \u00f6rne\u011fin redstone ara\u00e7lar\u0131 h\u0131zl\u0131 yapar. "
     },
     {
-      "text": "Çoğu araç 3 yükseltme yuvasıyla başlar ancak öbür değiştiricileri kullanarak daha fazla yuva alabilirsin."
+      "text": "\u00c7o\u011fu ara\u00e7 3 y\u00fckseltme yuvas\u0131yla ba\u015flar ancak \u00f6b\u00fcr de\u011fi\u015ftiricileri kullanarak daha fazla yuva alabilirsin."
     },
     {
-      "text": "Thruul M'Gon'un Cılız Kallama kitabı, Onarıcılığın Bilgiliği kitabı ile birlikte araçlar için kullanılabilir yükseltmelerin tümü sıralanmış biçimde bulunmaktadır.",
+      "text": "Thruul M'Gon'un C\u0131l\u0131z Kallama kitab\u0131, Onar\u0131c\u0131l\u0131\u011f\u0131n Bilgili\u011fi kitab\u0131 ile birlikte ara\u00e7lar i\u00e7in kullan\u0131labilir y\u00fckseltmelerin t\u00fcm\u00fc s\u0131ralanm\u0131\u015f bi\u00e7imde bulunmaktad\u0131r.",
       "paragraph": true
     }
   ]

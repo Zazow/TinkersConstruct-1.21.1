@@ -26,6 +26,7 @@ import slimeknights.tconstruct.tools.modules.ArmorModuleBuilder;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 
 /** Module for repairing a tool using a non-tool part material */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -144,7 +145,7 @@ public class MaterialRepairModule implements MaterialRepairToolHook, ToolModule,
 
     /** Sets the durability for the piece based on the given factor */
     public ArmorBuilder durabilityFactor(float maxDamageFactor) {
-      for (ArmorItem.Type slotType : ArmorItem.Type.values()) {
+      for (ArmorItem.Type slotType : ModifiableArmorMaterial.ARMOR_TYPES) {
         int index = slotType.ordinal();
         durability[index] = (int)(ArmorModuleBuilder.MAX_DAMAGE_ARRAY[index] * maxDamageFactor);
       }

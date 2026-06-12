@@ -2,24 +2,27 @@
   "type": "tconstruct:showcase",
   "title": "Modificadores de Defesa",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "defense"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "defense"
+      }
     }
   },
-  "tooltip": [ "Ícone de Slot de Defesa" ],
+  "tooltip": [
+    "\u00cdcone de Slot de Defesa"
+  ],
   "text": [
     {
-      "text": "Defesa é um tipo de modificador exclusivo para armaduras, aumentando a proteção contra ameaças específicas, como fogo ou repulsão. Eles oferecem outra forma de personalizar armaduras, já que a maioria dos tipos de armadura não possui atributos de material."
+      "text": "Defesa \u00e9 um tipo de modificador exclusivo para armaduras, aumentando a prote\u00e7\u00e3o contra amea\u00e7as espec\u00edficas, como fogo ou repuls\u00e3o. Eles oferecem outra forma de personalizar armaduras, j\u00e1 que a maioria dos tipos de armadura n\u00e3o possui atributos de material."
     },
     {
-      "text": "Normalmente, as armaduras com um grande número de slots de defesa começam com menos slots de melhoria, o que significa que a funcionalidade é sacrificada em prol da proteção."
+      "text": "Normalmente, as armaduras com um grande n\u00famero de slots de defesa come\u00e7am com menos slots de melhoria, o que significa que a funcionalidade \u00e9 sacrificada em prol da prote\u00e7\u00e3o."
     },
     {
-      "text": "No livro 'Fundições Poderosas' também contém uma lista completa de modificadores de defesa disponíveis para ferramentas, assim com a 'Enciclopédia do Tinkerando'.",
+      "text": "No livro 'Fundi\u00e7\u00f5es Poderosas' tamb\u00e9m cont\u00e9m uma lista completa de modificadores de defesa dispon\u00edveis para ferramentas, assim com a 'Enciclop\u00e9dia do Tinkerando'.",
       "paragraph": true
     }
   ]
 }
-

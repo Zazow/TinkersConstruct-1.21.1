@@ -1,24 +1,28 @@
 {
   "type": "tconstruct:showcase",
-  "title": "防禦強化",
+  "title": "\u9632\u79a6\u5f37\u5316",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "defense"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "defense"
+      }
     }
   },
-  "tooltip": [ "防禦槽圖示" ],
+  "tooltip": [
+    "\u9632\u79a6\u69fd\u5716\u793a"
+  ],
   "text": [
     {
-      "text": "「防禦」是一種專用於盔甲的特殊強化，增強對於特殊攻擊，諸如火焰、擊退等的保護。因為絕大多數類別的盔甲都缺乏材料特性，這算是提供了另一種自定義盔甲的途徑。"
+      "text": "\u300c\u9632\u79a6\u300d\u662f\u4e00\u7a2e\u5c08\u7528\u65bc\u76d4\u7532\u7684\u7279\u6b8a\u5f37\u5316\uff0c\u589e\u5f37\u5c0d\u65bc\u7279\u6b8a\u653b\u64ca\uff0c\u8af8\u5982\u706b\u7130\u3001\u64ca\u9000\u7b49\u7684\u4fdd\u8b77\u3002\u56e0\u70ba\u7d55\u5927\u591a\u6578\u985e\u5225\u7684\u76d4\u7532\u90fd\u7f3a\u4e4f\u6750\u6599\u7279\u6027\uff0c\u9019\u7b97\u662f\u63d0\u4f9b\u4e86\u53e6\u4e00\u7a2e\u81ea\u5b9a\u7fa9\u76d4\u7532\u7684\u9014\u5f91\u3002"
     },
     {
-      "text": "同許多其他的強化一樣，附加防禦強化會消耗防禦槽。很顯然，盔甲的防禦槽越多，那麼升級槽也就越少，這算是犧牲了功能而獲得了保護。",
+      "text": "\u540c\u8a31\u591a\u5176\u4ed6\u7684\u5f37\u5316\u4e00\u6a23\uff0c\u9644\u52a0\u9632\u79a6\u5f37\u5316\u6703\u6d88\u8017\u9632\u79a6\u69fd\u3002\u5f88\u986f\u7136\uff0c\u76d4\u7532\u7684\u9632\u79a6\u69fd\u8d8a\u591a\uff0c\u90a3\u9ebc\u5347\u7d1a\u69fd\u4e5f\u5c31\u8d8a\u5c11\uff0c\u9019\u7b97\u662f\u72a7\u7272\u4e86\u529f\u80fd\u800c\u7372\u5f97\u4e86\u4fdd\u8b77\u3002",
       "paragraph": true
     },
-	 {
-      "text": "《大師熔鍊術》有著一整套可用於工具的防禦強化列表，《工匠大百科》也有介紹。",
+    {
+      "text": "\u300a\u5927\u5e2b\u7194\u934a\u8853\u300b\u6709\u8457\u4e00\u6574\u5957\u53ef\u7528\u65bc\u5de5\u5177\u7684\u9632\u79a6\u5f37\u5316\u5217\u8868\uff0c\u300a\u5de5\u5320\u5927\u767e\u79d1\u300b\u4e5f\u6709\u4ecb\u7d39\u3002",
       "paragraph": true
     }
   ]

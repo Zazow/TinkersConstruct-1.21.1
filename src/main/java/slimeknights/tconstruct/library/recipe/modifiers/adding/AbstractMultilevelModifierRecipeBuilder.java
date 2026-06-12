@@ -154,8 +154,9 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
     }
     for (LevelEntry levelEntry : levels) {
       if (levelEntry.slots() != null) {
-        saveRecipe(consumer, id, new ModifierSalvage(
-          id.withSuffix("_level_" + levelEntry.level().min()),
+        ResourceLocation levelId = id.withSuffix("_level_" + levelEntry.level().min());
+        saveRecipe(consumer, levelId, new ModifierSalvage(
+          levelId,
           tools, maxToolSize, result, levelEntry.level(), levelEntry.slots()), null);
       }
     }

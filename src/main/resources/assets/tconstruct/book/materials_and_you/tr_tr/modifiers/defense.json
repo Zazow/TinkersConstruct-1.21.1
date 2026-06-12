@@ -1,23 +1,27 @@
 {
   "type": "tconstruct:showcase",
-  "title": "Savunma Değiştiricileri",
+  "title": "Savunma De\u011fi\u015ftiricileri",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "defense"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "defense"
+      }
     }
   },
-  "tooltip": [ "Savunma Yuva İmgesi" ],
+  "tooltip": [
+    "Savunma Yuva \u0130mgesi"
+  ],
   "text": [
     {
-      "text": "Savunma, ateş ve savrulma gibi belirli tehditlere karşı koruma artışı sağlayan zırhlara özel bir tür değiştiricidir. Çoğu zırh türü malzeme niteliğinden eksik kalmasından dolayı zırh özelleştirmeleri için farklı bir yol sunar. "
+      "text": "Savunma, ate\u015f ve savrulma gibi belirli tehditlere kar\u015f\u0131 koruma art\u0131\u015f\u0131 sa\u011flayan z\u0131rhlara \u00f6zel bir t\u00fcr de\u011fi\u015ftiricidir. \u00c7o\u011fu z\u0131rh t\u00fcr\u00fc malzeme niteli\u011finden eksik kalmas\u0131ndan dolay\u0131 z\u0131rh \u00f6zelle\u015ftirmeleri i\u00e7in farkl\u0131 bir yol sunar. "
     },
     {
-      "text": "Sıklıkla, savunma yuvası sayısı fazla olan zırhlar daha az yükseltme yuvasıyla başlar yani işlevsellik koruma için kıyılmıştır."
+      "text": "S\u0131kl\u0131kla, savunma yuvas\u0131 say\u0131s\u0131 fazla olan z\u0131rhlar daha az y\u00fckseltme yuvas\u0131yla ba\u015flar yani i\u015flevsellik koruma i\u00e7in k\u0131y\u0131lm\u0131\u015ft\u0131r."
     },
     {
-      "text": "Yavuz Kallama kitabı, Onarıcılığın Bilgiliği kitabı ile birlikte araçlar için kullanılabilir savunma değiştiricilerin tümü sıralanmış biçimde bulunmaktadır.",
+      "text": "Yavuz Kallama kitab\u0131, Onar\u0131c\u0131l\u0131\u011f\u0131n Bilgili\u011fi kitab\u0131 ile birlikte ara\u00e7lar i\u00e7in kullan\u0131labilir savunma de\u011fi\u015ftiricilerin t\u00fcm\u00fc s\u0131ralanm\u0131\u015f bi\u00e7imde bulunmaktad\u0131r.",
       "paragraph": true
     }
   ]

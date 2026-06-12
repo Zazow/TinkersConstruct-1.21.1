@@ -2,24 +2,27 @@
   "type": "tconstruct:showcase",
   "title": "Melhorias",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "upgrades"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "upgrades"
+      }
     }
   },
-  "tooltip": [ "Ícone de Slot de Melhoria" ],
+  "tooltip": [
+    "\u00cdcone de Slot de Melhoria"
+  ],
   "text": [
     {
-      "text": "As melhorias são aprimoramentos essenciais para qualquer ferramenta. Essas Geralmente são feitas aplicando um item e 'esfregando' algumas de suas qualidades mágicas, como por exemplo a redstone tornando as ferramentas mais rápidas."
+      "text": "As melhorias s\u00e3o aprimoramentos essenciais para qualquer ferramenta. Essas Geralmente s\u00e3o feitas aplicando um item e 'esfregando' algumas de suas qualidades m\u00e1gicas, como por exemplo a redstone tornando as ferramentas mais r\u00e1pidas."
     },
     {
-      "text": "A maioria das ferramentas começa com cerca de 3 slots de melhoria, embora seja possível obter mais slots por meio de outros tipos de modificadores."
+      "text": "A maioria das ferramentas come\u00e7a com cerca de 3 slots de melhoria, embora seja poss\u00edvel obter mais slots por meio de outros tipos de modificadores."
     },
     {
-      "text": "No livro 'Fundições Frágeis' de Thruul M'Gon contém uma lista completa de melhorias disponíveis para ferramentas, juntamente com a 'Enciclopédia do Tinkerando'.",
+      "text": "No livro 'Fundi\u00e7\u00f5es Fr\u00e1geis' de Thruul M'Gon cont\u00e9m uma lista completa de melhorias dispon\u00edveis para ferramentas, juntamente com a 'Enciclop\u00e9dia do Tinkerando'.",
       "paragraph": true
     }
   ]
 }
-

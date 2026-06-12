@@ -1,24 +1,28 @@
 {
   "type": "tconstruct:showcase",
-  "title": "無槽位強化",
+  "title": "\u7121\u69fd\u4f4d\u5f37\u5316",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "slotless"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "slotless"
+      }
     }
   },
-  "tooltip": [ "無槽位強化圖示" ],
+  "tooltip": [
+    "\u7121\u69fd\u4f4d\u5f37\u5316\u5716\u793a"
+  ],
   "text": [
     {
-      "text": "無槽位強化不像其他強化一樣需要強化槽。但這也意味著這些強化有些折衷的屬性，或是效果不明顯。"
+      "text": "\u7121\u69fd\u4f4d\u5f37\u5316\u4e0d\u50cf\u5176\u4ed6\u5f37\u5316\u4e00\u6a23\u9700\u8981\u5f37\u5316\u69fd\u3002\u4f46\u9019\u4e5f\u610f\u5473\u8457\u9019\u4e9b\u5f37\u5316\u6709\u4e9b\u6298\u8877\u7684\u5c6c\u6027\uff0c\u6216\u662f\u6548\u679c\u4e0d\u660e\u986f\u3002"
     },
     {
-      "text": "值得注意的是，「額外強化」雖是一種無槽位強化，但是它能給予更多強化槽。許多東西都能給予升級槽，我還聽說有些東西還能提供更多的能力槽。",
+      "text": "\u503c\u5f97\u6ce8\u610f\u7684\u662f\uff0c\u300c\u984d\u5916\u5f37\u5316\u300d\u96d6\u662f\u4e00\u7a2e\u7121\u69fd\u4f4d\u5f37\u5316\uff0c\u4f46\u662f\u5b83\u80fd\u7d66\u4e88\u66f4\u591a\u5f37\u5316\u69fd\u3002\u8a31\u591a\u6771\u897f\u90fd\u80fd\u7d66\u4e88\u5347\u7d1a\u69fd\uff0c\u6211\u9084\u807d\u8aaa\u6709\u4e9b\u6771\u897f\u9084\u80fd\u63d0\u4f9b\u66f4\u591a\u7684\u80fd\u529b\u69fd\u3002",
       "paragraph": true
     },
     {
-      "text": "Thruul M'Gon所著的《入門熔鍊術》有著一整套 可用於工具的無槽位強化列表，《工匠大百科》 也有介紹。",
+      "text": "Thruul M'Gon\u6240\u8457\u7684\u300a\u5165\u9580\u7194\u934a\u8853\u300b\u6709\u8457\u4e00\u6574\u5957 \u53ef\u7528\u65bc\u5de5\u5177\u7684\u7121\u69fd\u4f4d\u5f37\u5316\u5217\u8868\uff0c\u300a\u5de5\u5320\u5927\u767e\u79d1\u300b \u4e5f\u6709\u4ecb\u7d39\u3002",
       "paragraph": true
     }
   ]

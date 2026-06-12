@@ -9,36 +9,79 @@
   {
     "name": "melee_harvest_materials",
     "data": "no-load",
-    "extraData": { "tconstruct:material_tier": { "type": "tconstruct:melee_harvest", "tier": { "min": 0, "max": 1 }, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:melee_harvest",
+        "tier": {
+          "min": 0,
+          "max": 1
+        },
+        "predicate": {
+          "type": "mantle:inverted",
+          "inverted_type": "mantle:tag",
+          "tag": "tconstruct:book/distant"
+        }
+      }
+    },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:tool_binding",
-        "nbt": { "Material": "tconstruct:rock#stone" }
+        "type": "neoforge:components",
+        "items": "tconstruct:tool_binding",
+        "components": {
+          "tconstruct:tool_data": {
+            "Material": "tconstruct:rock#stone"
+          }
+        }
       }
     }
   },
   {
     "name": "ranged_materials",
     "data": "no-load",
-    "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ranged", "tier": { "min": 0, "max": 1 }, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:ranged",
+        "tier": {
+          "min": 0,
+          "max": 1
+        },
+        "predicate": {
+          "type": "mantle:inverted",
+          "inverted_type": "mantle:tag",
+          "tag": "tconstruct:book/distant"
+        }
+      }
+    },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:bowstring",
-        "nbt": { "Material": "tconstruct:string" }
+        "type": "neoforge:components",
+        "items": "tconstruct:bowstring",
+        "components": {
+          "tconstruct:tool_data": {
+            "Material": "tconstruct:string"
+          }
+        }
       }
     }
   },
   {
     "name": "ammo_materials",
     "data": "no-load",
-    "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ammo", "tag": "tconstruct:book/basic_ammo" }},
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:ammo",
+        "tag": "tconstruct:book/basic_ammo"
+      }
+    },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:arrow_shaft",
-        "nbt": { "Material": "tconstruct:bamboo" }
+        "type": "neoforge:components",
+        "items": "tconstruct:arrow_shaft",
+        "components": {
+          "tconstruct:tool_data": {
+            "Material": "tconstruct:bamboo"
+          }
+        }
       }
     }
   },
@@ -47,17 +90,19 @@
     "data": "sections/tools.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:pickaxe",
-        "nbt": {
-          "tic_broken": false,
-          "tic_display": true,
-          "Damage": 0,
-          "tic_materials": [
-            "tconstruct:ui_render#head",
-            "tconstruct:ui_render#handle",
-            "tconstruct:ui_render#extra"
-          ]
+        "type": "neoforge:components",
+        "items": "tconstruct:pickaxe",
+        "components": {
+          "tconstruct:tool_data": {
+            "tic_broken": false,
+            "tic_display": true,
+            "Damage": 0,
+            "tic_materials": [
+              "tconstruct:ui_render#head",
+              "tconstruct:ui_render#handle",
+              "tconstruct:ui_render#extra"
+            ]
+          }
         }
       }
     }
@@ -74,7 +119,11 @@
     },
     "data": "no-load",
     "extraData": {
-      "tconstruct:load_tools": { "tag": "tconstruct:modifiable/book_armor/materials_and_you", "path": "armor", "sort": false }
+      "tconstruct:load_tools": {
+        "tag": "tconstruct:modifiable/book_armor/materials_and_you",
+        "path": "armor",
+        "sort": false
+      }
     }
   },
   {

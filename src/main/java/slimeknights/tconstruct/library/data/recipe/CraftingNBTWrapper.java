@@ -20,6 +20,32 @@ import javax.annotation.Nullable;
 public class CraftingNBTWrapper {
   private CraftingNBTWrapper() {}
 
+  /** Creates a wrapped consumer, renaming the recipe result via the custom name component */
+  public static RecipeOutput wrapName(RecipeOutput base, net.minecraft.network.chat.Component name) {
+    return new RecipeOutput() {
+      @Override
+      public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+        if (recipe instanceof ShapedRecipe shaped) {
+          ItemStack result = shaped.getResultItem(null).copy();
+          result.set(DataComponents.CUSTOM_NAME, name);
+          recipe = new ShapedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, result, shaped.showNotification());
+        } else if (recipe instanceof ShapelessRecipe shapeless) {
+          ItemStack result = shapeless.getResultItem(null).copy();
+          result.set(DataComponents.CUSTOM_NAME, name);
+          recipe = new ShapelessRecipe(shapeless.getGroup(), shapeless.category(), result, shapeless.getIngredients());
+        } else {
+          TConstruct.LOG.error("Cannot rename result of recipe {} of type {}", id, recipe.getClass().getName());
+        }
+        base.accept(id, recipe, advancement, conditions);
+      }
+
+      @Override
+      public Advancement.Builder advancement() {
+        return base.advancement();
+      }
+    };
+  }
+
   /** Creates a wrapped consumer, adding the given NBT to the recipe result */
   public static RecipeOutput wrap(RecipeOutput base, CompoundTag nbt) {
     return new RecipeOutput() {

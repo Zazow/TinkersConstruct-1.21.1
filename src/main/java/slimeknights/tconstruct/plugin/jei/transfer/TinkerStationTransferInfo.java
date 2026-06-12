@@ -23,6 +23,7 @@ import slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 
 /** Implements recipe transfer in the tinker station. */
 @Internal
@@ -85,7 +86,7 @@ public class TinkerStationTransferInfo<T> implements IRecipeTransferInfo<TinkerS
   public List<Slot> getInventorySlots(TinkerStationContainerMenu container, T recipe) {
     List<Slot> slots = new ArrayList<>();
     // skip over inputs, output slot, tool slot, armor, and offhand
-    int start = container.getInputSlots().size() + 3 + ArmorItem.Type.values().length;
+    int start = container.getInputSlots().size() + 3 + ModifiableArmorMaterial.ARMOR_TYPES.length;
     for(int i = start; i < start + 36; i++) {
       Slot slot = container.getSlot(i);
       slots.add(slot);

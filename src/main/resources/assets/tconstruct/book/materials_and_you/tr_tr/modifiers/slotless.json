@@ -1,23 +1,27 @@
 {
   "type": "tconstruct:showcase",
-  "title": "Yuvasız Değiştiriciler",
+  "title": "Yuvas\u0131z De\u011fi\u015ftiriciler",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "slotless"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "slotless"
+      }
     }
   },
-  "tooltip": [ "Yuvasız İmge" ],
+  "tooltip": [
+    "Yuvas\u0131z \u0130mge"
+  ],
   "text": [
     {
-      "text": "Yuvasız değiştiriciler, öbür bütün değiştiricilerin aksine yuva gerektirmiyorlar. Bu çoğu zaman ya değiştiricinin ödün vermesi gerektiğini ya da etkisinin zayıf olduğu belirtmektedir. "
+      "text": "Yuvas\u0131z de\u011fi\u015ftiriciler, \u00f6b\u00fcr b\u00fct\u00fcn de\u011fi\u015ftiricilerin aksine yuva gerektirmiyorlar. Bu \u00e7o\u011fu zaman ya de\u011fi\u015ftiricinin \u00f6d\u00fcn vermesi gerekti\u011fini ya da etkisinin zay\u0131f oldu\u011fu belirtmektedir. "
     },
     {
-      "text": "Göze çarpan yuvasız değiştirici türlerinden biri ek olarak değiştirici yuvaları veren fazladan değiştiricilerdir. Birçok fazladan yükseltme yuvası veren vardır ve bana birazının fazladan yetenek yuvası verdikleri söylendi."
+      "text": "G\u00f6ze \u00e7arpan yuvas\u0131z de\u011fi\u015ftirici t\u00fcrlerinden biri ek olarak de\u011fi\u015ftirici yuvalar\u0131 veren fazladan de\u011fi\u015ftiricilerdir. Bir\u00e7ok fazladan y\u00fckseltme yuvas\u0131 veren vard\u0131r ve bana biraz\u0131n\u0131n fazladan yetenek yuvas\u0131 verdikleri s\u00f6ylendi."
     },
     {
-      "text": "Thruul M'Gon'un Cılız Kallama kitabı, Onarıcılığın Bilgiliği kitabı ile birlikte araçlar için kullanılabilir yuvasız değiştiricilerin tümü sıralanmış biçimde bulunmaktadır.",
+      "text": "Thruul M'Gon'un C\u0131l\u0131z Kallama kitab\u0131, Onar\u0131c\u0131l\u0131\u011f\u0131n Bilgili\u011fi kitab\u0131 ile birlikte ara\u00e7lar i\u00e7in kullan\u0131labilir yuvas\u0131z de\u011fi\u015ftiricilerin t\u00fcm\u00fc s\u0131ralanm\u0131\u015f bi\u00e7imde bulunmaktad\u0131r.",
       "paragraph": true
     }
   ]

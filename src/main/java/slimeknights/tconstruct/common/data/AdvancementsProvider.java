@@ -104,7 +104,7 @@ public class AdvancementsProvider extends GenericDataProvider {
   private HolderLookup.Provider lookupProvider;
 
   public AdvancementsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-    super(output, Target.DATA_PACK, "advancements");
+    super(output, Target.DATA_PACK, "advancement");
     this.registries = registries;
   }
 

@@ -6,10 +6,6 @@ import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
-import net.neoforged.neoforge.common.conditions.FalseCondition;
-import net.neoforged.neoforge.common.conditions.IConditionSerializer;
-import net.neoforged.neoforge.common.conditions.TrueCondition;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import slimeknights.tconstruct.TConstruct;
@@ -27,20 +23,10 @@ class MaterialManagerTest extends BaseMcTest {
   private static MaterialManager materialManager;
   private final JsonFileLoader fileLoader = new JsonFileLoader(MaterialManager.GSON, MaterialManager.FOLDER);
 
-  /** Ensures the given condition serializer is registered */
-  private static void ensureSerializerRegistered(IConditionSerializer<?> serializer) {
-    try {
-      CraftingHelper.register(serializer);
-    } catch (Exception e) {
-      // NO-OP
-    }
-  }
-
   @BeforeAll
   static void setUp() {
     materialManager = new MaterialManager();
-    ensureSerializerRegistered(FalseCondition.Serializer.INSTANCE);
-    ensureSerializerRegistered(TrueCondition.Serializer.INSTANCE);
+    // conditions are codec based in 1.21, true/false are registered as part of the built in registries
   }
 
   @Test

@@ -2,8 +2,10 @@ package slimeknights.tconstruct.library.materials.stats;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
-import slimeknights.mantle.data.registry.IdAwareComponentRegistry;
+import slimeknights.mantle.data.loadable.Loadable;
+import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.fixture.MaterialFixture;
 import slimeknights.tconstruct.fixture.MaterialStatsFixture;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
@@ -13,6 +15,7 @@ import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
 import slimeknights.tconstruct.tools.stats.StatlessMaterialStats;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -21,12 +24,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 class UpdateMaterialStatsPacketTest extends BaseMcTest {
 
   public static final MaterialId MATERIAL_ID = MaterialFixture.MATERIAL_1.getIdentifier();
-  private static final IdAwareComponentRegistry<MaterialStatType<?>> LOADER = new IdAwareComponentRegistry<>("Unknown stat type");
+  private static final Map<ResourceLocation,MaterialStatType<?>> STAT_TYPES = new HashMap<>();
+  private static final Loadable<MaterialStatType<?>> LOADER = Loadables.RESOURCE_LOCATION.comapFlatMap((id, error) -> {
+    MaterialStatType<?> type = STAT_TYPES.get(id);
+    if (type == null) {
+      throw error.create("Unknown stat type " + id);
+    }
+    return type;
+  }, type -> type.getId().getId());
+  private static void register(MaterialStatType<?> type) {
+    STAT_TYPES.put(type.getId().getId(), type);
+  }
   static {
-    LOADER.register(MaterialStatsFixture.COMPLEX_TYPE);
-    LOADER.register(HeadMaterialStats.TYPE);
-    LOADER.register(HandleMaterialStats.TYPE);
-    LOADER.register(StatlessMaterialStats.BINDING.getType());
+    register(MaterialStatsFixture.COMPLEX_TYPE);
+    register(HeadMaterialStats.TYPE);
+    register(HandleMaterialStats.TYPE);
+    register(StatlessMaterialStats.BINDING.getType());
   }
 
   @Test

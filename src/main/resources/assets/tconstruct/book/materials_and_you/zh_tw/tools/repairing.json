@@ -1,12 +1,13 @@
 {
-    "title": "修理",
-    "grid_size": "small",
-    "grid": [
-      [
-        {
-          "type": "forge:nbt",
-          "item": "tconstruct:pickaxe",
-          "nbt": {
+  "title": "\u4fee\u7406",
+  "grid_size": "small",
+  "grid": [
+    [
+      {
+        "type": "neoforge:components",
+        "items": "tconstruct:pickaxe",
+        "components": {
+          "tconstruct:tool_data": {
             "tic_broken": false,
             "tic_display": true,
             "Damage": 70,
@@ -19,14 +20,16 @@
               "tconstruct:durability": 100
             }
           }
-        },
-        "tconstruct:repair_kit"
-      ]
-    ],
-    "result": {
-      "type": "forge:nbt",
-      "item": "tconstruct:pickaxe",
-      "nbt": {
+        }
+      },
+      "tconstruct:repair_kit"
+    ]
+  ],
+  "result": {
+    "type": "neoforge:components",
+    "items": "tconstruct:pickaxe",
+    "components": {
+      "tconstruct:tool_data": {
         "tic_broken": false,
         "tic_display": true,
         "Damage": 10,
@@ -35,13 +38,16 @@
           "tconstruct:ui_render_handle",
           "tconstruct:ui_render_extra"
         ],
-        "tic_stats": { "tconstruct:durability": 100 }
+        "tic_stats": {
+          "tconstruct:durability": 100
+        }
       }
-    },
-    "description": [
-      {
-        "text": "除非你眼睜睜看著工具損壞，否則修理工具就是重中之重。在工匠站或者工匠砧中放置工具以及與其頂端或大板相匹配的材料即可修復。或者，你可以使用修補件，它在工作臺中就能使用！",
-        "paragraph": true
-      }
-    ]
+    }
+  },
+  "description": [
+    {
+      "text": "\u9664\u975e\u4f60\u773c\u775c\u775c\u770b\u8457\u5de5\u5177\u640d\u58de\uff0c\u5426\u5247\u4fee\u7406\u5de5\u5177\u5c31\u662f\u91cd\u4e2d\u4e4b\u91cd\u3002\u5728\u5de5\u5320\u7ad9\u6216\u8005\u5de5\u5320\u7827\u4e2d\u653e\u7f6e\u5de5\u5177\u4ee5\u53ca\u8207\u5176\u9802\u7aef\u6216\u5927\u677f\u76f8\u5339\u914d\u7684\u6750\u6599\u5373\u53ef\u4fee\u5fa9\u3002\u6216\u8005\uff0c\u4f60\u53ef\u4ee5\u4f7f\u7528\u4fee\u88dc\u4ef6\uff0c\u5b83\u5728\u5de5\u4f5c\u81fa\u4e2d\u5c31\u80fd\u4f7f\u7528\uff01",
+      "paragraph": true
+    }
+  ]
 }

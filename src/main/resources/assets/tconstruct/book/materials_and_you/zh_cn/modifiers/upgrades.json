@@ -1,24 +1,28 @@
 {
   "type": "tconstruct:showcase",
-  "title": "升级强化",
+  "title": "\u5347\u7ea7\u5f3a\u5316",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "upgrades"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "upgrades"
+      }
     }
   },
-  "tooltip": [ "升级槽图标" ],
+  "tooltip": [
+    "\u5347\u7ea7\u69fd\u56fe\u6807"
+  ],
   "text": [
     {
-      "text": "“升级”是对工具的标准改进。它们通常是通过使用某个物品并“转移”它的一些特有品质来做到的，比如红石可以让工具有更快的速度。"
+      "text": "\u201c\u5347\u7ea7\u201d\u662f\u5bf9\u5de5\u5177\u7684\u6807\u51c6\u6539\u8fdb\u3002\u5b83\u4eec\u901a\u5e38\u662f\u901a\u8fc7\u4f7f\u7528\u67d0\u4e2a\u7269\u54c1\u5e76\u201c\u8f6c\u79fb\u201d\u5b83\u7684\u4e00\u4e9b\u7279\u6709\u54c1\u8d28\u6765\u505a\u5230\u7684\uff0c\u6bd4\u5982\u7ea2\u77f3\u53ef\u4ee5\u8ba9\u5de5\u5177\u6709\u66f4\u5feb\u7684\u901f\u5ea6\u3002"
     },
     {
-      "text": "“升级”需要使用升级槽。大多数工具初始拥有3到4个升级槽，可以通过其他强化可以获得更多的升级槽。",
+      "text": "\u201c\u5347\u7ea7\u201d\u9700\u8981\u4f7f\u7528\u5347\u7ea7\u69fd\u3002\u5927\u591a\u6570\u5de5\u5177\u521d\u59cb\u62e5\u67093\u52304\u4e2a\u5347\u7ea7\u69fd\uff0c\u53ef\u4ee5\u901a\u8fc7\u5176\u4ed6\u5f3a\u5316\u53ef\u4ee5\u83b7\u5f97\u66f4\u591a\u7684\u5347\u7ea7\u69fd\u3002",
       "paragraph": true
     },
     {
-      "text": "Thruul M'Gon所著的《入门熔炼术》有着一整套 工具可加持的升级列表，《工匠大百科》也有 介绍。",
+      "text": "Thruul M'Gon\u6240\u8457\u7684\u300a\u5165\u95e8\u7194\u70bc\u672f\u300b\u6709\u7740\u4e00\u6574\u5957 \u5de5\u5177\u53ef\u52a0\u6301\u7684\u5347\u7ea7\u5217\u8868\uff0c\u300a\u5de5\u5320\u5927\u767e\u79d1\u300b\u4e5f\u6709 \u4ecb\u7ecd\u3002",
       "paragraph": true
     }
   ]

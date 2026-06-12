@@ -2,13 +2,17 @@
   "type": "tconstruct:showcase",
   "title": "Slotless Modifiers",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "slotless"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "slotless"
+      }
     }
   },
-  "tooltip": [ "Slotless Icon" ],
+  "tooltip": [
+    "Slotless Icon"
+  ],
   "text": [
     {
       "text": "Slotless modifiers do not require slots, unlike all other types of modifiers. This typically means the modifier either has some tradeoff or the effect is minor. "

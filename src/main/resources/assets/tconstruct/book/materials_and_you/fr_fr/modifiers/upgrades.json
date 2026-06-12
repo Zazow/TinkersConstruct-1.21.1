@@ -1,23 +1,27 @@
 {
   "type": "tconstruct:showcase",
-  "title": "Améliorations",
+  "title": "Am\u00e9liorations",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
-      "slot": "upgrades"
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": {
+      "tconstruct:tool_data": {
+        "slot": "upgrades"
+      }
     }
   },
-  "tooltip": [ "Icône d’emplacement d’amélioration" ],
+  "tooltip": [
+    "Ic\u00f4ne d\u2019emplacement d\u2019am\u00e9lioration"
+  ],
   "text": [
     {
-      "text": "Les améliorations sont des perfectionnements standards pour un outil. Elles sont généralement effectuées en appliquant un objet et en ‘absorbant’ une partie de ses propriétés magiques, comme la redstone qui rend les outils plus rapides."
+      "text": "Les am\u00e9liorations sont des perfectionnements standards pour un outil. Elles sont g\u00e9n\u00e9ralement effectu\u00e9es en appliquant un objet et en \u2018absorbant\u2019 une partie de ses propri\u00e9t\u00e9s magiques, comme la redstone qui rend les outils plus rapides."
     },
     {
-      "text": "La plupart des outils commencent avec environ 3 emplacements d’amélioration, bien qu’il soit possible d’en obtenir davantage grâce à d’autres types de modificateurs."
+      "text": "La plupart des outils commencent avec environ 3 emplacements d\u2019am\u00e9lioration, bien qu\u2019il soit possible d\u2019en obtenir davantage gr\u00e2ce \u00e0 d\u2019autres types de modificateurs."
     },
     {
-      "text": "Le livret *Fonderie Minuscule* de Thruul M’Gon contient une liste complète des améliorations disponibles pour les outils, tout comme l’Encyclopédie du Bricolage.",
+      "text": "Le livret *Fonderie Minuscule* de Thruul M\u2019Gon contient une liste compl\u00e8te des am\u00e9liorations disponibles pour les outils, tout comme l\u2019Encyclop\u00e9die du Bricolage.",
       "paragraph": true
     }
   ]
