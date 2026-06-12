@@ -7,6 +7,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import org.jetbrains.annotations.ApiStatus.NonExtendable;
 import org.jetbrains.annotations.ApiStatus.OverrideOnly;
 import org.jetbrains.annotations.Contract;
@@ -131,6 +136,33 @@ public interface Loadable<T> extends JsonDeserializer<T>, JsonSerializer<T>, Str
   @Contract("_, _, !null -> !null")
   default T getOrDefault(JsonObject parent, String key, @Nullable T defaultValue) {
     return getOrDefault(parent, key, defaultValue, TypedMap.EMPTY);
+  }
+
+
+  /* Codecs */
+
+  /** Bridges this loadable into a codec via a JSON round-trip */
+  default Codec<T> codec() {
+    return new Codec<>() {
+      @Override
+      public <D> DataResult<Pair<T,D>> decode(DynamicOps<D> ops, D input) {
+        try {
+          JsonElement json = ops.convertTo(JsonOps.INSTANCE, input);
+          return DataResult.success(Pair.of(convert(json, "codec"), ops.empty()));
+        } catch (Exception e) {
+          return DataResult.error(e::getMessage);
+        }
+      }
+
+      @Override
+      public <D> DataResult<D> encode(T input, DynamicOps<D> ops, D prefix) {
+        try {
+          return DataResult.success(JsonOps.INSTANCE.convertTo(ops, serialize(input)));
+        } catch (Exception e) {
+          return DataResult.error(e::getMessage);
+        }
+      }
+    };
   }
 
 

@@ -1,6 +1,8 @@
 package slimeknights.mantle.data.loadable;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.ApiStatus.NonExtendable;
 import slimeknights.mantle.util.typed.TypedMap;
 
@@ -28,4 +30,9 @@ public interface Streamable<T> {
    * @throws io.netty.handler.codec.EncoderException  If unable to encode a value to network
    */
   void encode(FriendlyByteBuf buffer, T value);
+
+  /** Bridges this streamable into a stream codec */
+  default StreamCodec<RegistryFriendlyByteBuf,T> streamCodec() {
+    return StreamCodec.of((buffer, value) -> encode(buffer, value), this::decode);
+  }
 }

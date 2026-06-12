@@ -1,22 +1,22 @@
 package slimeknights.mantle.registration;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.neoforge.registries.ObjectHolder;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.block.entity.MantleHangingSignBlockEntity;
 import slimeknights.mantle.block.entity.MantleSignBlockEntity;
-
-import static slimeknights.mantle.registration.RegistrationHelper.injected;
+import slimeknights.mantle.registration.object.RegistryObject;
 
 /**
  * Various objects registered under Mantle
  */
+@SuppressWarnings("unchecked")
 public class MantleRegistrations {
   private MantleRegistrations() {}
 
-  @ObjectHolder(registryName = "minecraft:block_entity_type", value = Mantle.modId+":sign")
-  public static final BlockEntityType<MantleSignBlockEntity> SIGN = injected();
+  /** Sign block entity, only registered if a mod registers a sign block */
+  public static final RegistryObject<BlockEntityType<MantleSignBlockEntity>> SIGN = (RegistryObject<BlockEntityType<MantleSignBlockEntity>>)(RegistryObject<?>)RegistryObject.create(Mantle.getResource("sign"), Registries.BLOCK_ENTITY_TYPE);
 
-  @ObjectHolder(registryName = "minecraft:block_entity_type", value = Mantle.modId+":hanging_sign")
-  public static final BlockEntityType<MantleHangingSignBlockEntity> HANGING_SIGN = injected();
+  /** Hanging sign block entity, only registered if a mod registers a hanging sign block */
+  public static final RegistryObject<BlockEntityType<MantleHangingSignBlockEntity>> HANGING_SIGN = (RegistryObject<BlockEntityType<MantleHangingSignBlockEntity>>)(RegistryObject<?>)RegistryObject.create(Mantle.getResource("hanging_sign"), Registries.BLOCK_ENTITY_TYPE);
 }

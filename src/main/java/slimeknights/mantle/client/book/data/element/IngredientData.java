@@ -82,14 +82,12 @@ public class IngredientData implements IDataElement {
   private ItemStack getMissingItem(String error) {
     ItemStack missingItem = new ItemStack(Items.BARRIER);
 
-    CompoundTag display = missingItem.getOrCreateTagElement("display");
-    display.putString("Name", "\u00A7rError Loading Item");
-    ListTag lore = new ListTag();
+    missingItem.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Error Loading Item"));
     if(!StringUtil.isNullOrEmpty(error)) {
-      lore.add(StringTag.valueOf("\u00A7r\u00A7eError:"));
-      lore.add(StringTag.valueOf("\u00A7r\u00A7e" + error));
+      missingItem.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+        net.minecraft.network.chat.Component.literal("Error:").withStyle(net.minecraft.ChatFormatting.YELLOW),
+        net.minecraft.network.chat.Component.literal(error).withStyle(net.minecraft.ChatFormatting.YELLOW))));
     }
-    display.put("Lore", lore);
 
     return missingItem;
   }

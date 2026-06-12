@@ -51,6 +51,10 @@ public class LazyOptional<T> {
     return supplier != null && getValue() != null;
   }
 
+  public boolean isEmpty() {
+    return !isPresent();
+  }
+
   public void ifPresent(Consumer<? super T> consumer) {
     T val = getValue();
     if (val != null) {

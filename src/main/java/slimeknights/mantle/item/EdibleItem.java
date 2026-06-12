@@ -9,6 +9,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.level.Level;
 import slimeknights.mantle.util.TranslationHelper;
 
@@ -23,17 +24,15 @@ public class EdibleItem extends Item {
 
   public EdibleItem(Item.Properties properties) {
     super(properties);
-    Objects.requireNonNull(foodProperties, "Must set food to make an EdibleItem");
+    Objects.requireNonNull(components().get(net.minecraft.core.component.DataComponents.FOOD), "Must set food to make an EdibleItem");
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+  public void appendHoverText(ItemStack stack, TooltipContext worldIn, List<Component> tooltip, TooltipFlag flagIn) {
     TranslationHelper.addOptionalTooltip(stack, tooltip);
     // TODO: use ContainerFoodItem helper for more potion like effects?
-    for (Pair<MobEffectInstance, Float> pair : Objects.requireNonNull(stack.getItem().getFoodProperties(stack, null)).getEffects()) {
-      if (pair.getFirst() != null) {
-        tooltip.add(Component.literal(I18n.get(pair.getFirst().getDescriptionId()).trim()).withStyle(ChatFormatting.GRAY));
-      }
+    for (FoodProperties.PossibleEffect effect : Objects.requireNonNull(stack.get(net.minecraft.core.component.DataComponents.FOOD)).effects()) {
+      tooltip.add(Component.literal(I18n.get(effect.effect().getDescriptionId()).trim()).withStyle(ChatFormatting.GRAY));
     }
   }
 }

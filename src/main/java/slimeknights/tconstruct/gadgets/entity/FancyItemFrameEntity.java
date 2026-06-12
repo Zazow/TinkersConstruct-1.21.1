@@ -3,7 +3,7 @@ package slimeknights.tconstruct.gadgets.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -21,13 +21,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.entity.IEntityAdditionalSpawnData;
-import net.neoforged.neoforge.network.NetworkHooks;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.library.utils.Util;
 
-public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditionalSpawnData {
+public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComplexSpawn {
   private static final int DIAMOND_TIMER = 300;
   private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(FancyItemFrameEntity.class, EntityDataSerializers.INT);
   private static final String TAG_VARIANT = "Variant";
@@ -38,7 +37,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     super(type, level);
   }
 
-  public FancyItemFrameEntity(Level levelIn, BlockPos blockPos, Direction face, AdvancementType variant) {
+  public FancyItemFrameEntity(Level levelIn, BlockPos blockPos, Direction face, FrameType variant) {
     super(TinkerGadgets.itemFrameEntity.get(), levelIn);
     this.pos = blockPos;
     this.setDirection(face);
@@ -47,7 +46,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
 
   /** Quick helper as two types spin */
   private static boolean doesRotate(int type) {
-    return type == AdvancementType.GOLD.getId() || type == AdvancementType.REVERSED_GOLD.getId() || type == AdvancementType.DIAMOND.getId();
+    return type == FrameType.GOLD.getId() || type == FrameType.REVERSED_GOLD.getId() || type == FrameType.DIAMOND.getId();
   }
 
   /** Resets the rotation timer to 0 */
@@ -57,7 +56,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
 
   @Override
   public InteractionResult interact(Player player, InteractionHand hand) {
-    if (!player.isShiftKeyDown() && getFrameId() == AdvancementType.CLEAR.getId() && !getItem().isEmpty()) {
+    if (!player.isShiftKeyDown() && getFrameId() == FrameType.CLEAR.getId() && !getItem().isEmpty()) {
       BlockPos behind = blockPosition().relative(direction.getOpposite());
       Level level = level();
       BlockState state = level.getBlockState(behind);
@@ -77,7 +76,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     // diamond spins on both sides
     int frameId = getFrameId();
     Level level = level();
-    if (frameId == AdvancementType.DIAMOND.getId()) {
+    if (frameId == FrameType.DIAMOND.getId()) {
       rotationTimer++;
       // diamond winds down every 30 seconds, but does not go past 0, makes a full timer 3:30
       if (rotationTimer >= 300) {
@@ -98,7 +97,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
         if (rotationTimer >= 20) {
           rotationTimer = 0;
           int curRotation = getRotation();
-          if (frameId == AdvancementType.REVERSED_GOLD.getId()) {
+          if (frameId == FrameType.REVERSED_GOLD.getId()) {
             // modulo is not positive bounded, so we have to manually ensure positive
             curRotation -= 1;
             if (curRotation == -1) {
@@ -135,9 +134,9 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     this.rotationTimer = 0;
     // diamond, manyullyn, and netherite goes 0-8 rotation
     int id = getFrameId();
-    if (AdvancementType.hasMoreRotations(id)) {
+    if (FrameType.hasMoreRotations(id)) {
       // diamond caps at 16, while the others circle around
-      if (id == AdvancementType.DIAMOND.getId()) {
+      if (id == FrameType.DIAMOND.getId()) {
         if (!level().isClientSide && updateComparator) {
           // play a sound as diamond is special
           this.playSound(Sounds.ITEM_FRAME_CLICK.getSound(), 1.0f, 1.0f);
@@ -161,8 +160,8 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
   }
 
   /** Gets the frame type */
-  public AdvancementType getFrameType() {
-    return AdvancementType.byId(this.getFrameId());
+  public FrameType getFrameType() {
+    return FrameType.byId(this.getFrameId());
   }
 
   /** Gets the frame type */
@@ -192,12 +191,12 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
 
   @Override
   public boolean fireImmune() {
-    return super.fireImmune() || getFrameId() == AdvancementType.NETHERITE.getId();
+    return super.fireImmune() || getFrameId() == FrameType.NETHERITE.getId();
   }
 
   @Override
   public boolean ignoreExplosion() {
-    return super.ignoreExplosion() || getFrameId() == AdvancementType.NETHERITE.getId();
+    return super.ignoreExplosion() || getFrameId() == FrameType.NETHERITE.getId();
   }
 
   @Override
@@ -207,7 +206,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     }
     int rotation = getRotation();
     // seems more useful to have 16 unique rotation values than 15 unique values plus 1 for empty
-    if (AdvancementType.hasMoreRotations(getFrameId())) {
+    if (FrameType.hasMoreRotations(getFrameId())) {
       return rotation;
     }
     return rotation % 8 + 1;
@@ -234,20 +233,16 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     }
   }
 
-  @Override
-  public Packet<ClientGamePacketListener> getAddEntityPacket() {
-    return NetworkHooks.getEntitySpawningPacket(this);
-  }
 
   @Override
-  public void writeSpawnData(FriendlyByteBuf buffer) {
+  public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
     buffer.writeVarInt(this.getFrameId());
     buffer.writeBlockPos(this.pos);
     buffer.writeVarInt(this.direction.get3DDataValue());
   }
 
   @Override
-  public void readSpawnData(FriendlyByteBuf buffer) {
+  public void readSpawnData(RegistryFriendlyByteBuf buffer) {
     this.entityData.set(VARIANT, buffer.readVarInt());
     this.pos = buffer.readBlockPos();
     this.setDirection(Direction.from3DDataValue(buffer.readVarInt()));

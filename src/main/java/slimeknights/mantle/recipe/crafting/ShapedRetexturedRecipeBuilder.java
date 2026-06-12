@@ -1,19 +1,19 @@
 package slimeknights.mantle.recipe.crafting;
 
-import com.google.gson.JsonObject;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import slimeknights.mantle.Mantle;
-import slimeknights.mantle.recipe.MantleRecipes;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
 import javax.annotation.Nullable;
-import java.util.function.Consumer;
 
 @SuppressWarnings("unused")
 @RequiredArgsConstructor(staticName = "fromShaped")
@@ -61,22 +61,22 @@ public class ShapedRetexturedRecipeBuilder {
   }
 
   /**
-   * Builds the recipe with the default name using the given consumer
-   * @param consumer Recipe consumer
+   * Builds the recipe with the default name using the given output
+   * @param output Recipe output
    */
-  public void build(Consumer<FinishedRecipe> consumer) {
+  public void build(RecipeOutput output) {
     this.validate();
-    parent.save(base -> consumer.accept(new Result(base)));
+    parent.save(wrap(output));
   }
 
   /**
-   * Builds the recipe using the given consumer
-   * @param consumer Recipe consumer
+   * Builds the recipe using the given output
+   * @param output   Recipe output
    * @param location Recipe location
    */
-  public void build(Consumer<FinishedRecipe> consumer, ResourceLocation location) {
+  public void build(RecipeOutput output, ResourceLocation location) {
     this.validate();
-    parent.save(base -> consumer.accept(new Result(base)), location);
+    parent.save(wrap(output), location);
   }
 
   /**
@@ -89,45 +89,28 @@ public class ShapedRetexturedRecipeBuilder {
     }
   }
 
-  private class Result implements FinishedRecipe {
-    private final FinishedRecipe base;
-
-    private Result(FinishedRecipe base) {
-      this.base = base;
-    }
-
-    @Override
-    public RecipeSerializer<?> getType() {
-      return MantleRecipes.CRAFTING_SHAPED_RETEXTURED.get();
-    }
-
-    @Override
-    public ResourceLocation getId() {
-      return base.getId();
-    }
-
-    @Override
-    public void serializeRecipeData(JsonObject json) {
-      base.serializeRecipeData(json);
-      if (textureKey != '\0') {
-        json.addProperty("texture", textureKey);
-      } else if (texture != null) {
-        json.add("texture", texture.toJson());
-        Mantle.logger.warn("Using deprecated ingredient format on texture for shaped retextured recipe {}. Use key instead.", getId());
+  /** Wraps the output to replace the shaped recipe with a retextured recipe */
+  private RecipeOutput wrap(RecipeOutput output) {
+    return new RecipeOutput() {
+      @Override
+      public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+        ShapedRecipe shaped = (ShapedRecipe)recipe;
+        Ingredient resolved = texture;
+        String key = null;
+        if (textureKey != '\0') {
+          key = String.valueOf(textureKey);
+          resolved = ShapedRetexturedRecipe.resolveKey(shaped, textureKey);
+          if (resolved == null || resolved == Ingredient.EMPTY) {
+            throw new IllegalStateException("Texture ingredient references symbol '" + key + "' but it's not defined in the key for recipe " + id);
+          }
+        }
+        output.accept(id, new ShapedRetexturedRecipe(shaped, resolved, matchAll, key), advancement, conditions);
       }
-      json.addProperty("match_all", matchAll);
-    }
 
-    @Nullable
-    @Override
-    public JsonObject serializeAdvancement() {
-      return base.serializeAdvancement();
-    }
-
-    @Nullable
-    @Override
-    public ResourceLocation getAdvancementId() {
-      return base.getAdvancementId();
-    }
+      @Override
+      public Advancement.Builder advancement() {
+        return output.advancement();
+      }
+    };
   }
 }

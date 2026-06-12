@@ -15,6 +15,6 @@ public class ConditionDeserializer implements JsonDeserializer<ICondition> {
     if(!json.isJsonObject())
       throw new JsonParseException("A condition must be a JSON Object");
 
-    return CraftingHelper.getCondition(json.getAsJsonObject());
+    return net.neoforged.neoforge.common.conditions.ICondition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(com.google.gson.JsonParseException::new);
   }
 }

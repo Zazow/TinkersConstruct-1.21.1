@@ -18,6 +18,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import slimeknights.tconstruct.common.TinkerAttachments;
 import slimeknights.tconstruct.common.TinkerModule;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
@@ -120,6 +121,7 @@ public class TConstruct {
 
     // init deferred registers
     TinkerModule.initRegisters();
+    TinkerAttachments.ATTACHMENT_TYPES.register(bus);
     TinkerDataComponents.register(bus);
     TinkerNetwork.setup();
     TinkerTags.init();

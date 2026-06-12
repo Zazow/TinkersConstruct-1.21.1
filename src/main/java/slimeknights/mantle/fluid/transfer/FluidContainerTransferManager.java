@@ -16,7 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ICondition.IContext;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -59,6 +59,16 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
   @Setter @Nullable
   private Set<Item> containerItems = Collections.emptySet();
 
+  /** Checks that all conditions in the given array match */
+  private static boolean processConditions(com.google.gson.JsonArray conditions, IContext context) {
+    for (ICondition condition : ICondition.LIST_CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, conditions).getOrThrow(com.google.gson.JsonSyntaxException::new)) {
+      if (!condition.test(context)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /** Condition context for tags */
   private IContext context = IContext.EMPTY;
 
@@ -92,7 +102,7 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
   @Nullable
   private IFluidContainerTransfer loadFluidTransfer(ResourceLocation key, JsonObject json) {
     try {
-      if (!json.has("conditions") || CraftingHelper.processConditions(GsonHelper.getAsJsonArray(json, "conditions"), context)) {
+      if (!json.has("conditions") || processConditions(GsonHelper.getAsJsonArray(json, "conditions"), context)) {
         return GSON.fromJson(json, IFluidContainerTransfer.class);
       }
     } catch (JsonSyntaxException e) {

@@ -1,7 +1,6 @@
 package slimeknights.mantle.item;
 
-import com.mojang.datafixers.util.Pair;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -14,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import javax.annotation.Nullable;
@@ -45,24 +43,24 @@ public class ContainerFoodItem extends Item {
   /** Adds effects to the tooltip */
   public static void addEffectTooltip(FoodProperties food, List<Component> tooltip) {
     // add effects to the tooltip, code based on potion items
-    for (Pair<MobEffectInstance, Float> pair : food.getEffects()) {
-      MobEffectInstance effect = pair.getFirst();
+    for (FoodProperties.PossibleEffect possibleEffect : food.effects()) {
+      MobEffectInstance effect = possibleEffect.effect();
       if (effect != null) {
         MutableComponent mutable = Component.translatable(effect.getDescriptionId());
         if (effect.getAmplifier() > 0) {
           mutable = Component.translatable("potion.withAmplifier", mutable, Component.translatable("potion.potency." + effect.getAmplifier()));
         }
         if (effect.getDuration() > 20) {
-          mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f));
+          mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f, 20f));
         }
-        tooltip.add(mutable.withStyle(effect.getEffect().getCategory().getTooltipFormatting()));
+        tooltip.add(mutable.withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
       }
     }
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
-    FoodProperties food = stack.getFoodProperties(null);
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    FoodProperties food = stack.get(DataComponents.FOOD);
     if (food != null) {
       addEffectTooltip(food, tooltip);
     }
@@ -87,7 +85,7 @@ public class ContainerFoodItem extends Item {
     return result;
   }
 
-  /** Fluid containing variant of {@link ContainerFoodItem} */
+  /** Fluid containing variant of {@link ContainerFoodItem}. Register {@link #makeFluidHandler(ItemStack)} as an item fluid handler capability. */
   public static class FluidContainerFoodItem extends ContainerFoodItem {
     private final Supplier<FluidStack> fluid;
     public FluidContainerFoodItem(Properties props, Supplier<FluidStack> fluid) {
@@ -95,9 +93,8 @@ public class ContainerFoodItem extends Item {
       this.fluid = fluid;
     }
 
-    @Nullable
-    @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
+    /** Creates the fluid handler for the given stack, for use with {@code RegisterCapabilitiesEvent} */
+    public ConstantFluidContainerWrapper makeFluidHandler(ItemStack stack) {
       return new ConstantFluidContainerWrapper(fluid.get(), stack);
     }
   }

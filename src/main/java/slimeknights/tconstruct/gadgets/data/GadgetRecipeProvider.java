@@ -2,7 +2,7 @@ package slimeknights.tconstruct.gadgets.data;
 
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
@@ -19,7 +19,7 @@ import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.data.BaseRecipeProvider;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
-import slimeknights.tconstruct.gadgets.entity.AdvancementType;
+import slimeknights.tconstruct.gadgets.entity.FrameType;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.casting.ItemCastingRecipeBuilder;
 import slimeknights.tconstruct.shared.TinkerCommons;
@@ -41,7 +41,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
   }
 
   @Override
-  protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
+  protected void buildRecipes(RecipeOutput consumer) {
     // piggybackpack
     String folder = "gadgets/";
     ItemCastingRecipeBuilder.tableRecipe(TinkerGadgets.piggyBackpack)
@@ -57,10 +57,10 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
 
     // frames
     folder = "gadgets/fancy_frame/";
-    frameCrafting(consumer, Tags.Items.NUGGETS_GOLD, AdvancementType.GOLD);
-    frameCrafting(consumer, TinkerMaterials.manyullyn.getNuggetTag(), AdvancementType.MANYULLYN);
-    frameCrafting(consumer, TinkerTags.Items.NUGGETS_NETHERITE, AdvancementType.NETHERITE);
-    ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(AdvancementType.DIAMOND))
+    frameCrafting(consumer, Tags.Items.NUGGETS_GOLD, FrameType.GOLD);
+    frameCrafting(consumer, TinkerMaterials.manyullyn.getNuggetTag(), FrameType.MANYULLYN);
+    frameCrafting(consumer, TinkerTags.Items.NUGGETS_NETHERITE, FrameType.NETHERITE);
+    ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(FrameType.DIAMOND))
                        .define('e', TinkerCommons.obsidianPane)
                        .define('M', Tags.Items.GEMS_DIAMOND)
                        .pattern(" e ")
@@ -68,8 +68,8 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
                        .pattern(" e ")
                        .unlockedBy("has_item", has(Tags.Items.GEMS_DIAMOND))
                        .group(prefix("fancy_item_frame"))
-                       .save(consumer, location("gadgets/frame/" + AdvancementType.DIAMOND.getSerializedName()));
-    ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(AdvancementType.CLEAR))
+                       .save(consumer, location("gadgets/frame/" + FrameType.DIAMOND.getSerializedName()));
+    ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(FrameType.CLEAR))
                        .define('e', Tags.Items.GLASS_PANES_COLORLESS)
                        .define('M', Tags.Items.GLASS_COLORLESS)
                        .pattern(" e ")
@@ -77,15 +77,15 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
                        .pattern(" e ")
                        .unlockedBy("has_item", has(Tags.Items.GLASS_PANES_COLORLESS))
                        .group(prefix("fancy_item_frame"))
-                       .save(consumer, location(folder + AdvancementType.CLEAR.getSerializedName()));
-    Item goldFrame = TinkerGadgets.itemFrame.get(AdvancementType.GOLD);
-    Item reversedFrame = TinkerGadgets.itemFrame.get(AdvancementType.REVERSED_GOLD);
+                       .save(consumer, location(folder + FrameType.CLEAR.getSerializedName()));
+    Item goldFrame = TinkerGadgets.itemFrame.get(FrameType.GOLD);
+    Item reversedFrame = TinkerGadgets.itemFrame.get(FrameType.REVERSED_GOLD);
     ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, reversedFrame)
                           .requires(goldFrame)
                           .requires(Items.REDSTONE_TORCH)
                           .unlockedBy("has_item", has(goldFrame))
                           .group(prefix("reverse_fancy_item_frame"))
-                          .save(consumer, location(folder + AdvancementType.REVERSED_GOLD.getSerializedName()));
+                          .save(consumer, location(folder + FrameType.REVERSED_GOLD.getSerializedName()));
     ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, goldFrame)
                           .requires(reversedFrame)
                           .requires(Items.REDSTONE_TORCH)
@@ -140,7 +140,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
    * @param experience  Experience for the recipe
    * @param folder      Folder to store the recipe
    */
-  private void foodCooking(Consumer<FinishedRecipe> consumer, ItemLike input, ItemLike output, float experience, String folder) {
+  private void foodCooking(RecipeOutput consumer, ItemLike input, ItemLike output, float experience, String folder) {
     SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(input), RecipeCategory.FOOD, output, experience, 600)
                               .unlockedBy("has_item", has(input))
                               .save(consumer, wrap(id(output), folder, "_campfire"));
@@ -162,7 +162,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
    * @param edges     Edge item
    * @param type      Frame type
    */
-  private void frameCrafting(Consumer<FinishedRecipe> consumer, TagKey<Item> edges, AdvancementType type) {
+  private void frameCrafting(RecipeOutput consumer, TagKey<Item> edges, FrameType type) {
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(type))
                        .define('e', edges)
                        .define('M', TinkerCommons.obsidianPane)

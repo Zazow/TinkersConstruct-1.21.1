@@ -4,8 +4,6 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.IForgeRegistry;
 import slimeknights.mantle.registration.object.RegistryObject;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.registration.object.FluidObject;
@@ -19,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.Registry;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
@@ -39,11 +38,11 @@ public abstract class AbstractFluidTextureProvider extends GenericDataProvider {
   @Override
   public final CompletableFuture<?> run(CachedOutput cache) {
     ensureTexturesAdded();
-    IForgeRegistry<FluidType> fluidTypeRegistry = NeoForgeRegistries.FLUID_TYPES;
+    Registry<FluidType> fluidTypeRegistry = NeoForgeRegistries.FLUID_TYPES;
 
     // ensure we added textures for all our fluid types
     if (modId != null) {
-      List<String> missing = fluidTypeRegistry.getEntries().stream().filter(entry -> entry.getKey().location().getNamespace().equals(modId) && !allTextures.containsKey(entry.getValue()) && !ignore.contains(entry.getValue())).map(e -> e.getKey().location().toString()).toList();
+      List<String> missing = fluidTypeRegistry.entrySet().stream().filter(entry -> entry.getKey().location().getNamespace().equals(modId) && !allTextures.containsKey(entry.getValue()) && !ignore.contains(entry.getValue())).map(e -> e.getKey().location().toString()).toList();
       if (!missing.isEmpty()) {
         throw new IllegalStateException("Missing fluid textures for: " + String.join(", ", missing));
       }

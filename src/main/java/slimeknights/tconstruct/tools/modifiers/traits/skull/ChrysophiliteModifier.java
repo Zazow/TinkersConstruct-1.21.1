@@ -90,7 +90,7 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
   /** Gets the level of the modifier on an entity */
   public static int getTotalGold(@Nullable Entity entity) {
     return Optional.ofNullable(entity)
-                   .flatMap(e -> e.getCapability(TinkerDataCapability.CAPABILITY).resolve())
+                   .flatMap(e -> TinkerDataCapability.get(e).resolve())
                    .map(data -> data.get(ChrysophiliteModifier.TOTAL_GOLD))
                    .map(TotalGold::getTotalGold)
                    .orElse(0);

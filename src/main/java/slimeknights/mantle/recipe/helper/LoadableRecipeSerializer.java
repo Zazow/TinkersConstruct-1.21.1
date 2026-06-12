@@ -1,10 +1,10 @@
 package slimeknights.mantle.recipe.helper;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -21,10 +21,13 @@ import java.util.function.Supplier;
 
 /**
  * Recipe serializer instance using loadables. Use {@link ContextKey#ID} to get the recipe ID.
+ * Note that since 1.21 recipes no longer know their ID during parsing, so the ID context key holds a placeholder.
  * @param <T>  Recipe type
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRecipeSerializer<T> {
+  /** Placeholder ID used since recipes no longer receive their ID while parsing */
+  public static final ResourceLocation UNKNOWN_ID = Mantle.getResource("unknown");
   /** Context key to use if you want the recipe serializer passed into your recipe */
   public static final ContextKey<RecipeSerializer<?>> SERIALIZER = new ContextKey<>("serializer");
   /** Context key to use if you want a type aware serializer in the recipe, requires {@link #of(RecordLoadable, Supplier)} for your serializer. */
@@ -36,6 +39,8 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
 
 
   protected final RecordLoadable<T> loadable;
+  @Nullable
+  private MapCodec<T> codec;
 
   /** Creates a standard serializer from a loadable */
   public static <T extends Recipe<?>> RecipeSerializer<T> of(RecordLoadable<T> loadable) {
@@ -52,34 +57,27 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
     return new Deprecated<>(loadable, replacement);
   }
 
-  /** Builds a context for the given ID */
-  protected TypedMapBuilder buildContext(ResourceLocation id) {
-    return TypedMapBuilder.builder().put(ContextKey.ID, id).put(ContextKey.DEBUG, "Recipe " + id).put(SERIALIZER, this);
+  /** Builds a parsing context */
+  protected TypedMapBuilder buildContext() {
+    return TypedMapBuilder.builder().put(ContextKey.ID, UNKNOWN_ID).put(ContextKey.DEBUG, "Recipe from " + getClass().getSimpleName()).put(SERIALIZER, this);
   }
 
   @Override
-  public T fromJson(ResourceLocation id, JsonObject json) {
-    return loadable.deserialize(json, buildContext(id).build());
-  }
-
-  @Override
-  public T fromNetworkSafe(ResourceLocation id, FriendlyByteBuf buffer) {
-    return loadable.decode(buffer, buildContext(id).build());
+  public MapCodec<T> codec() {
+    if (codec == null) {
+      codec = loadable.mapCodec(buildContext().build());
+    }
+    return codec;
   }
 
   @Nullable
   @Override
-  public T fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
-    try {
-      return fromNetworkSafe(id, buffer);
-    } catch (RuntimeException e) {
-      Mantle.logger.error("{}: Error reading recipe {} from packet using loadable {}", this.getClass().getSimpleName(), id, loadable, e);
-      throw e;
-    }
+  public T fromNetworkSafe(RegistryFriendlyByteBuf buffer) {
+    return loadable.decode(buffer, buildContext().build());
   }
 
   @Override
-  public void toNetworkSafe(FriendlyByteBuf buffer, T recipe) {
+  public void toNetworkSafe(RegistryFriendlyByteBuf buffer, T recipe) {
     loadable.encode(buffer, recipe);
   }
 
@@ -91,24 +89,13 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
     }
 
     @Override
-    protected TypedMapBuilder buildContext(ResourceLocation id) {
-      return super.buildContext(id).put(TYPE, getType()).put(TYPED_SERIALIZER, this);
+    protected TypedMapBuilder buildContext() {
+      return super.buildContext().put(TYPE, getType()).put(TYPED_SERIALIZER, this);
     }
 
     @Override
     public RecipeType<?> getType() {
       return type.get();
-    }
-
-    @Nullable
-    @Override
-    public T fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
-      try {
-        return fromNetworkSafe(id, buffer);
-      } catch (RuntimeException e) {
-        Mantle.logger.error("{}: Error reading recipe {} of type {} from packet using loadable {}", this.getClass().getSimpleName(), id, getType(), loadable, e);
-        throw e;
-      }
     }
   }
 
@@ -121,10 +108,11 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
     }
 
     @Override
-    public T fromJson(ResourceLocation id, JsonObject json) {
-      T recipe = super.fromJson(id, json);
-      Mantle.logger.warn("Using deprecated recipe serializer {} for recipe {}, {}", BuiltInRegistries.RECIPE_SERIALIZER.getKey(this), recipe.getId(), replacement);
-      return recipe;
+    public MapCodec<T> codec() {
+      return super.codec().xmap(recipe -> {
+        Mantle.logger.warn("Using deprecated recipe serializer {}, {}", BuiltInRegistries.RECIPE_SERIALIZER.getKey(this), replacement);
+        return recipe;
+      }, recipe -> recipe);
     }
   }
 }

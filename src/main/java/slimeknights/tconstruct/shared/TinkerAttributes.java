@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -58,11 +59,11 @@ public class TinkerAttributes {
   @SubscribeEvent
   void addAttributes(EntityAttributeModificationEvent event) {
     // player attributes
-    event.add(EntityType.PLAYER, USE_ITEM_SPEED.get());
-    event.add(EntityType.PLAYER, CRITICAL_DAMAGE.get());
-    event.add(EntityType.PLAYER, MINING_SPEED_MULTIPLIER.get());
-    event.add(EntityType.PLAYER, EXPERIENCE_MULTIPLIER.get());
-    event.add(EntityType.PLAYER, JUMP_COUNT.get());
+    event.add(EntityType.PLAYER, USE_ITEM_SPEED.getHolder());
+    event.add(EntityType.PLAYER, CRITICAL_DAMAGE.getHolder());
+    event.add(EntityType.PLAYER, MINING_SPEED_MULTIPLIER.getHolder());
+    event.add(EntityType.PLAYER, EXPERIENCE_MULTIPLIER.getHolder());
+    event.add(EntityType.PLAYER, JUMP_COUNT.getHolder());
     // general attributes
     addToAll(event, BOUNCY);
     addToAll(event, PROTECTION_CAP);
@@ -79,14 +80,14 @@ public class TinkerAttributes {
     event.enqueueWork(() -> {
       // make knockback resistance syncable, as we need that info clientside
       if (Config.COMMON.syncKnockbackResistance.get()) {
-        Attributes.KNOCKBACK_RESISTANCE.setSyncable(true);
+        Attributes.KNOCKBACK_RESISTANCE.value().setSyncable(true);
       }
     });
   }
 
   /** Adds an attribute to all entities */
   private static void addToAll(EntityAttributeModificationEvent event, RegistryObject<Attribute> attribute, double defaultValue) {
-    Attribute attr = attribute.get();
+    Holder<Attribute> attr = attribute.getHolder();
     for (EntityType<? extends LivingEntity> entity : event.getTypes()) {
       event.add(entity, attr, defaultValue);
     }

@@ -12,7 +12,8 @@ import slimeknights.mantle.registration.object.IdAwareObject;
 /** Armor material that returns 0 except for name, since we bypass all the usages */
 @RequiredArgsConstructor
 @Getter
-public class DummyArmorMaterial implements ArmorMaterial, IdAwareObject {
+// TODO 1.21: ArmorMaterial is now a record; port usages to Holder<ArmorMaterial>
+public class DummyArmorMaterial implements IdAwareObject {
   private final ResourceLocation id;
   private final SoundEvent equipSound;
 

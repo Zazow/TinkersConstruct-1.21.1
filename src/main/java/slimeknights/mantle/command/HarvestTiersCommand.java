@@ -15,8 +15,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.TierSortingRegistry;
 import slimeknights.mantle.Mantle;
 
 import java.io.BufferedWriter;
@@ -55,9 +55,19 @@ public class HarvestTiersCommand {
     return Component.literal(id.toString()).withStyle(style -> style.withUnderlined(true).withClickEvent(new ClickEvent(Action.SUGGEST_COMMAND, "/mantle dump_tag " + Registries.BLOCK.location() + " " + id + " save")));
   }
 
+  /** Gets the vanilla tier list; the tier sorting registry no longer exists in 1.21 */
+  private static List<Tiers> getSortedTiers() {
+    return List.of(Tiers.values());
+  }
+
+  /** Gets the name for a tier */
+  private static String getName(Tiers tier) {
+    return tier.name().toLowerCase(java.util.Locale.ROOT);
+  }
+
   /** Runs the command, dumping the tag */
   private static int list(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-    List<Tier> sortedTiers = TierSortingRegistry.getSortedTiers();
+    List<Tiers> sortedTiers = getSortedTiers();
 
     // start building output message
     MutableComponent output = Component.translatable("command.mantle.harvest_tiers.success_list");
@@ -65,10 +75,10 @@ public class HarvestTiersCommand {
     if (sortedTiers.isEmpty()) {
       output.append("\n* ").append(EMPTY);
     } else {
-      for (Tier tier : sortedTiers) {
+      for (Tiers tier : sortedTiers) {
         output.append("\n* ");
-        TagKey<Block> tag = tier.getTag();
-        ResourceLocation id = TierSortingRegistry.getName(tier);
+        TagKey<Block> tag = tier.getIncorrectBlocksForDrops();
+        String id = getName(tier);
         if (tag != null) {
           output.append(Component.translatable("command.mantle.harvest_tiers.tag", id, getTagComponent(tag)));
         } else {
@@ -82,12 +92,12 @@ public class HarvestTiersCommand {
 
   /** Runs the command, dumping the tag */
   private static int run(CommandContext<CommandSourceStack> context, boolean saveFile) throws CommandSyntaxException {
-    List<Tier> sortedTiers = TierSortingRegistry.getSortedTiers();
+    List<Tiers> sortedTiers = getSortedTiers();
 
     // save the list as JSON
     JsonArray entries = new JsonArray();
-    for (Tier location : sortedTiers) {
-      entries.add(Objects.requireNonNull(TierSortingRegistry.getName(location)).toString());
+    for (Tiers location : sortedTiers) {
+      entries.add(getName(location));
     }
     JsonObject json = new JsonObject();
     json.add("order", entries);

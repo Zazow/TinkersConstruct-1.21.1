@@ -16,6 +16,12 @@ import com.mojang.datafixers.util.Function6;
 import com.mojang.datafixers.util.Function7;
 import com.mojang.datafixers.util.Function8;
 import com.mojang.datafixers.util.Function9;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
 import net.minecraft.util.GsonHelper;
 import slimeknights.mantle.data.loadable.ErrorFactory;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -25,9 +31,11 @@ import slimeknights.mantle.data.loadable.mapping.CompactLoadable;
 import slimeknights.mantle.data.loadable.mapping.MappedLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
 
+import java.util.Map.Entry;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * Base interface for record type loadables, and the home of their factory methods.
@@ -81,6 +89,54 @@ public interface RecordLoadable<T> extends Loadable<T> {
   /** Allows parsing from Json primitives and serializes compactly if the condition is met */
   default RecordLoadable<T> compact(Loadable<T> compact, Predicate<T> condition) {
     return CompactLoadable.of(this, compact, condition);
+  }
+
+
+  /* Codecs */
+
+  /** Bridges this loadable into a map codec via a JSON round-trip */
+  default MapCodec<T> mapCodec() {
+    return mapCodec(TypedMap.EMPTY);
+  }
+
+  /** Bridges this loadable into a map codec via a JSON round-trip, using the given parsing context */
+  default MapCodec<T> mapCodec(TypedMap parseContext) {
+    return new MapCodec<>() {
+      @Override
+      public <D> Stream<D> keys(DynamicOps<D> ops) {
+        return Stream.empty();
+      }
+
+      @Override
+      public <D> DataResult<T> decode(DynamicOps<D> ops, MapLike<D> input) {
+        try {
+          JsonObject json = new JsonObject();
+          input.entries().forEach(pair -> {
+            DataResult<String> key = ops.getStringValue(pair.getFirst());
+            if (key.result().isPresent()) {
+              json.add(key.result().get(), ops.convertTo(JsonOps.INSTANCE, pair.getSecond()));
+            }
+          });
+          return DataResult.success(deserialize(json, parseContext));
+        } catch (Exception e) {
+          return DataResult.error(e::getMessage);
+        }
+      }
+
+      @Override
+      public <D> RecordBuilder<D> encode(T input, DynamicOps<D> ops, RecordBuilder<D> prefix) {
+        try {
+          JsonObject json = new JsonObject();
+          serialize(input, json);
+          for (Entry<String,JsonElement> entry : json.entrySet()) {
+            prefix.add(entry.getKey(), JsonOps.INSTANCE.convertTo(ops, entry.getValue()));
+          }
+          return prefix;
+        } catch (Exception e) {
+          return prefix.withErrorsFrom(DataResult.error(e::getMessage));
+        }
+      }
+    };
   }
 
 

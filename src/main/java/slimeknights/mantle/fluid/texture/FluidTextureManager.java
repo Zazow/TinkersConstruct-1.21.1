@@ -7,8 +7,6 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.IForgeRegistry;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
 import slimeknights.mantle.util.JsonHelper;
@@ -17,6 +15,7 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.core.Registry;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** Manager for handling fluid textures */
@@ -50,13 +49,13 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
 
     // start building fluid type map
     Map<FluidType, FluidTexture> map = new HashMap<>();
-    IForgeRegistry<FluidType> fluidTypeRegistry = NeoForgeRegistries.FLUID_TYPES;
+    Registry<FluidType> fluidTypeRegistry = NeoForgeRegistries.FLUID_TYPES;
 
 
     for (Map.Entry<ResourceLocation,JsonElement> entry : jsons.entrySet()) {
       ResourceLocation id = entry.getKey();
       // first step is to find the matching fluid type, if there is none ignore the file
-      FluidType type = fluidTypeRegistry.getValue(id);
+      FluidType type = fluidTypeRegistry.get(id);
       if (type == null || !id.equals(fluidTypeRegistry.getKey(type))) {
         Mantle.logger.debug("Ignoring fluid texture {} as no fluid type exists with that name", id);
       } else {

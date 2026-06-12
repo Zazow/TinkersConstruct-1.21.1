@@ -27,10 +27,11 @@ public class EnderSlimeEntity extends TravelersPlateSlimeEntity {
   }
 
   @Override
-  public void doEnchantDamageEffects(LivingEntity slime, Entity target) {
-    super.doEnchantDamageEffects(slime, target);
-    if (target instanceof LivingEntity) {
-      TeleportHelper.randomNearbyTeleport((LivingEntity) target, teleportPredicate);
+  protected void dealDamage(LivingEntity target) {
+    float oldHealth = target.getHealth();
+    super.dealDamage(target);
+    if (target.getHealth() < oldHealth) {
+      TeleportHelper.randomNearbyTeleport(target, teleportPredicate);
     }
   }
 

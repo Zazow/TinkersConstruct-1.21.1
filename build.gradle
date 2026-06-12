@@ -6,6 +6,10 @@ plugins {
     id 'io.freefair.lombok' version '9.5.0'
 }
 
+lombok {
+    version = '1.18.46'
+}
+
 group = 'slimeknights.tconstruct'
 version = "${minecraft_version}-${mod_version}"
 base {

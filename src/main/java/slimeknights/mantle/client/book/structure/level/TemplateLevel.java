@@ -26,7 +26,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEvent.Context;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.TickRateManager;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.ticks.BlackholeTickAccess;
@@ -45,9 +48,10 @@ import java.util.function.Predicate;
  */
 public class TemplateLevel extends Level {
 
-  private final Map<String, MapItemSavedData> maps = new HashMap<>();
+  private final Map<MapId, MapItemSavedData> maps = new HashMap<>();
   private final Scoreboard scoreboard = new Scoreboard();
-  private final RecipeManager recipeManager = new RecipeManager();
+  private final RecipeManager recipeManager = new RecipeManager(Objects.requireNonNull(Minecraft.getInstance().level).registryAccess());
+  private final TickRateManager tickRateManager = new TickRateManager();
   private final TemplateChunkSource chunkSource;
 
   public TemplateLevel(List<StructureBlockInfo> blocks, Predicate<BlockPos> shouldShow) {
@@ -82,18 +86,51 @@ public class TemplateLevel extends Level {
 
   @Nullable
   @Override
-  public MapItemSavedData getMapData(@Nonnull String mapName) {
+  public MapItemSavedData getMapData(@Nonnull MapId mapName) {
     return this.maps.get(mapName);
   }
 
   @Override
-  public void setMapData(String mapId, MapItemSavedData mapDataIn) {
+  public void setMapData(MapId mapId, MapItemSavedData mapDataIn) {
     this.maps.put(mapId, mapDataIn);
   }
 
   @Override
-  public int getFreeMapId() {
-    return this.maps.size();
+  public MapId getFreeMapId() {
+    return new MapId(this.maps.size());
+  }
+
+  @Override
+  public TickRateManager tickRateManager() {
+    return this.tickRateManager;
+  }
+
+  @Override
+  public PotionBrewing potionBrewing() {
+    return PotionBrewing.EMPTY;
+  }
+
+  private float dayTimeFraction = 0;
+  private float dayTimePerTick = -1;
+
+  @Override
+  public void setDayTimeFraction(float dayTimeFraction) {
+    this.dayTimeFraction = dayTimeFraction;
+  }
+
+  @Override
+  public float getDayTimeFraction() {
+    return dayTimeFraction;
+  }
+
+  @Override
+  public float getDayTimePerTick() {
+    return dayTimePerTick;
+  }
+
+  @Override
+  public void setDayTimePerTick(float dayTimePerTick) {
+    this.dayTimePerTick = dayTimePerTick;
   }
 
   @Override
@@ -138,7 +175,7 @@ public class TemplateLevel extends Level {
   public void levelEvent(@Nullable Player player, int type, @Nonnull BlockPos pos, int data) {}
 
   @Override
-  public void gameEvent(GameEvent pEvent, Vec3 pPosition, Context pContext) {}
+  public void gameEvent(Holder<GameEvent> pEvent, Vec3 pPosition, Context pContext) {}
 
   @Override
   public FeatureFlagSet enabledFeatures() {

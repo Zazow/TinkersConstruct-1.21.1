@@ -18,7 +18,7 @@ import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.ForgeRenderTypes;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import net.neoforged.neoforge.client.RenderTypeGroup;
 import net.neoforged.neoforge.client.model.CompositeModel;
 import net.neoforged.neoforge.client.model.ItemLayerModel;
@@ -86,7 +86,7 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
     if (renderTypeHint != null) {
       return context.getRenderType(renderTypeHint);
     } else {
-      return new RenderTypeGroup(RenderType.translucent(), ForgeRenderTypes.ITEM_UNSORTED_TRANSLUCENT.get());
+      return new RenderTypeGroup(RenderType.translucent(), NeoForgeRenderTypes.ITEM_UNSORTED_TRANSLUCENT.get());
     }
   }
 
@@ -102,7 +102,7 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides, ResourceLocation modelLocation) {
+  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
     if (textures.isEmpty()) {
       throw new IllegalStateException("Empty textures list");
     }
@@ -211,7 +211,7 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
     }
 
     // setup quad builder
-    QuadBakingVertexConsumer quadBuilder = new QuadBakingVertexConsumer(builder::add);
+    CallbackQuadBaker quadBuilder = new CallbackQuadBaker(builder::add);
     // common settings
     quadBuilder.setSprite(sprite);
     quadBuilder.setTintIndex(tint);
@@ -327,6 +327,7 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
       }
     }
 
+    quadBuilder.flush();
     return List.copyOf(builder);
   }
 
@@ -344,7 +345,7 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
   @SuppressWarnings("unused")  // API
   public static BakedQuad getQuadForGui(int color, int tint, TextureAtlasSprite sprite, Transformation transform, int emissivity) {
     // setup quad builder
-    QuadBakingVertexConsumer.Buffered quadBuilder = new QuadBakingVertexConsumer.Buffered();
+    QuadBakingVertexConsumer quadBuilder = new QuadBakingVertexConsumer();
     // common settings
     quadBuilder.setSprite(sprite);
     quadBuilder.setTintIndex(tint);
@@ -362,7 +363,7 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
               1, 0, 8.5f / 16f, sprite.getU1(), sprite.getV1(),
               1, 1, 8.5f / 16f, sprite.getU1(), sprite.getV0(),
               0, 1, 8.5f / 16f, sprite.getU0(), sprite.getV0());
-    return quadBuilder.getQuad();
+    return quadBuilder.bakeQuad();
   }
 
   /**
@@ -454,13 +455,12 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
    */
   private static void putVertex(VertexConsumer consumer, Direction side, float x, float y, float z, float u, float v, int color, int luminosity) {
     // format is always DefaultVertexFormat#BLOCK, though order does not matter too much
-    consumer.vertex(x, y, z);
-    consumer.color(color);
-    consumer.normal(side.getStepX(), side.getStepY(), side.getStepZ());
-    consumer.uv(u, v);
+    consumer.addVertex(x, y, z);
+    consumer.setColor(color);
+    consumer.setNormal(side.getStepX(), side.getStepY(), side.getStepZ());
+    consumer.setUv(u, v);
     int light = (luminosity << 4);
-    consumer.uv2(light, light);
-    consumer.endVertex();
+    consumer.setUv2(light, light);
   }
 
   /** Cloned from {@link ItemLayerModel}'s FaceData subclass */
@@ -530,5 +530,29 @@ public class MantleItemLayerModel implements IUnbakedGeometry<MantleItemLayerMod
   /** Deserializes this model from JSON */
   public static MantleItemLayerModel deserialize(JsonObject json, JsonDeserializationContext context) {
     return new MantleItemLayerModel(LayerData.LIST_LOADABLE.getOrDefault(json, "layers", List.of()));
+  }
+
+  /** Port shim restoring the old callback behavior of {@link QuadBakingVertexConsumer}, baking a quad every 4 vertices */
+  private static class CallbackQuadBaker extends QuadBakingVertexConsumer {
+    private final java.util.function.Consumer<BakedQuad> callback;
+    private int vertexCount = 0;
+    public CallbackQuadBaker(java.util.function.Consumer<BakedQuad> callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public VertexConsumer addVertex(float x, float y, float z) {
+      flush();
+      vertexCount++;
+      return super.addVertex(x, y, z);
+    }
+
+    /** Bakes the pending quad if 4 vertices are buffered */
+    public void flush() {
+      if (vertexCount == 4) {
+        callback.accept(bakeQuad());
+        vertexCount = 0;
+      }
+    }
   }
 }

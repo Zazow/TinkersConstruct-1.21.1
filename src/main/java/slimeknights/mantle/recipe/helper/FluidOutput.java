@@ -3,14 +3,16 @@ package slimeknights.mantle.recipe.helper;
 import com.google.gson.JsonObject;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.Loadables;
+import slimeknights.mantle.data.loadable.common.CodecLoadable;
 import slimeknights.mantle.data.loadable.common.FluidStackLoadable;
-import slimeknights.mantle.data.loadable.common.NBTLoadable;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -25,6 +27,8 @@ import java.util.function.Supplier;
  * Class representing a fluid stack output. Supports both direct stacks and tag output, behaving like {@link slimeknights.mantle.recipe.ingredient.FluidIngredient} used for output
  */
 public abstract class FluidOutput implements Supplier<FluidStack> {
+  /** Loadable for stack components */
+  private static final slimeknights.mantle.data.loadable.Loadable<DataComponentPatch> COMPONENTS_LOADABLE = new CodecLoadable<>(DataComponentPatch.CODEC);
   /** Empty instance */
   public static final FluidOutput EMPTY = new OfStack(FluidStack.EMPTY);
 
@@ -100,11 +104,11 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
    * Creates a new output for the given tag
    * @param tag   Tag
    * @param amount Stack amount
-   * @param nbt    Stack NBT
+   * @param components  Stack components
    * @return Output
    */
-  public static FluidOutput fromTag(TagKey<Fluid> tag, int amount, @Nullable CompoundTag nbt) {
-    return new OfTagPreference(tag, amount, nbt);
+  public static FluidOutput fromTag(TagKey<Fluid> tag, int amount, @Nullable DataComponentPatch components) {
+    return new OfTagPreference(tag, amount, components);
   }
 
   /**
@@ -121,8 +125,8 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
    * Writes this output to the packet buffer
    * @param buffer  Packet buffer instance
    */
-  public void write(FriendlyByteBuf buffer) {
-    buffer.writeFluidStack(get());
+  public void write(RegistryFriendlyByteBuf buffer) {
+    FluidStack.OPTIONAL_STREAM_CODEC.encode(buffer, get());
   }
 
   /**
@@ -130,8 +134,8 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
    * @param buffer  Buffer instance
    * @return  Item output
    */
-  public static FluidOutput read(FriendlyByteBuf buffer) {
-    return fromStack(buffer.readFluidStack());
+  public static FluidOutput read(RegistryFriendlyByteBuf buffer) {
+    return fromStack(FluidStack.OPTIONAL_STREAM_CODEC.decode(buffer));
   }
 
   /** Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set */
@@ -188,7 +192,7 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
     @Getter
     private final int amount;
     @Nullable
-    private final CompoundTag nbt;
+    private final DataComponentPatch components;
     private FluidStack cachedResult = null;
 
     @Override
@@ -203,7 +207,11 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
         if (preference.isEmpty()) {
           return FluidStack.EMPTY;
         }
-        cachedResult = new FluidStack(preference.orElseThrow(), amount, nbt);
+        if (components == null || components.isEmpty()) {
+          cachedResult = new FluidStack(preference.orElseThrow(), amount);
+        } else {
+          cachedResult = new FluidStack(BuiltInRegistries.FLUID.wrapAsHolder(preference.orElseThrow()), amount, components);
+        }
       }
       return cachedResult;
     }
@@ -214,8 +222,8 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
         json.addProperty("tag", tag.location().toString());
       }
       json.addProperty("amount", amount);
-      if (amount > 0 && nbt != null) {
-        json.add("nbt", NBTLoadable.ALLOW_STRING.serialize(nbt));
+      if (amount > 0 && components != null && !components.isEmpty()) {
+        json.add("components", COMPONENTS_LOADABLE.serialize(components));
       }
     }
   }
@@ -246,7 +254,7 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
         return fromTag(
           Loadables.FLUID_TAG.getIfPresent(json, "tag", context),
           IntLoadable.FROM_ONE.getIfPresent(json, "amount", context),
-          NBTLoadable.ALLOW_STRING.getOrDefault(json, "nbt", null));
+          COMPONENTS_LOADABLE.getOrDefault(json, "components", null));
       }
       return fromStack(stack.deserialize(json, context));
     }
