@@ -103,6 +103,16 @@ public class ClientEvents {
   }
 
   @SubscribeEvent
+  static void registerClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+    // NeoForge 1.21 removed FluidType#initializeClient; register extensions for any fluid type that supplies one
+    for (net.neoforged.neoforge.fluids.FluidType type : net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES) {
+      if (type instanceof slimeknights.mantle.fluid.ClientFluidExtensionProvider provider) {
+        event.registerFluidType(provider.getClientFluidExtension(), type);
+      }
+    }
+  }
+
+  @SubscribeEvent
   static void clientSetup(FMLClientSetupEvent event) {
     event.enqueueWork(() -> RegistrationHelper.forEachWoodType(Sheets::addWoodType));
 

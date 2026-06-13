@@ -38,6 +38,11 @@ import java.util.function.Consumer;
 
 public class BookScreen extends Screen {
 
+  @Override
+  protected void renderBlurredBackground(float partialTick) {
+    // 1.21 added a world blur behind every screen via renderBackground; mod GUIs did not blur in 1.20.1, restore that
+  }
+
   public static boolean debug = false;
 
   public static final int TEX_SIZE = 512;

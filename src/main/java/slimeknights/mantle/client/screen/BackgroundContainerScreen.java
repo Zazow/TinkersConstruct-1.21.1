@@ -15,6 +15,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  */
 @SuppressWarnings("WeakerAccess")
 public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+
+  @Override
+  protected void renderBlurredBackground(float partialTick) {
+    // 1.21 added a world blur behind every screen via renderBackground; mod GUIs did not blur in 1.20.1, restore that
+  }
 	/**
 	 * Background drawn for this screen
 	 */

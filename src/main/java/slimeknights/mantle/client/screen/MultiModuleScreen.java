@@ -20,6 +20,11 @@ import java.util.List;
 
 public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> extends AbstractContainerScreen<CONTAINER> {
 
+  @Override
+  protected void renderBlurredBackground(float partialTick) {
+    // 1.21 added a world blur behind every screen via renderBackground; mod GUIs did not blur in 1.20.1, restore that
+  }
+
   protected List<ModuleScreen<?,?>> modules = Lists.newArrayList();
 
   public int cornerX;

@@ -11,14 +11,14 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.ClientFluidExtensionProvider;
 import slimeknights.mantle.fluid.texture.ClientTextureFluidType;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 
 import java.util.Objects;
-import java.util.function.Consumer;
 
-public class PotionFluidType extends FluidType {
+public class PotionFluidType extends FluidType implements ClientFluidExtensionProvider {
   public PotionFluidType(Properties properties) {
     super(properties);
   }
@@ -41,8 +41,8 @@ public class PotionFluidType extends FluidType {
   }
 
   @Override
-  public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-    consumer.accept(new ClientTextureFluidType(this) {
+  public IClientFluidTypeExtensions getClientFluidExtension() {
+    return new ClientTextureFluidType(this) {
       /**
        * Gets the color, based on {@link PotionContents#getColor()}
        * @param stack  Fluid stack instance
@@ -59,7 +59,7 @@ public class PotionFluidType extends FluidType {
         }
         return contents.getColor() | 0xFF000000;
       }
-    });
+    };
   }
 
   /** Creates the potion components patch */
