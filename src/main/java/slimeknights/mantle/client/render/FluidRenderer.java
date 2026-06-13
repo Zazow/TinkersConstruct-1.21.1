@@ -137,7 +137,8 @@ public class FluidRenderer {
 
     // if rotating by 90 or 270, swap U and V
     float minU, maxU, minV, maxV;
-    double size = flowing ? 8 : 16;
+    // 1.21 getU/getV take a normalized 0-1 coordinate (was 0-16); flowing tiles twice so spans half the sprite
+    double size = flowing ? 0.5 : 1;
     if ((rotation % 180) == 90) {
       minU = sprite.getU((float)(v1 * size));
       maxU = sprite.getU((float)(v2 * size));
