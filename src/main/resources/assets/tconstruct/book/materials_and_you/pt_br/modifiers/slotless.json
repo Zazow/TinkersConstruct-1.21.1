@@ -3,7 +3,9 @@
   "title": "Modificadores Sem Slot",
   "item": {
     "type": "neoforge:components",
-    "items": "tconstruct:creative_slot",
+    "items": [
+      "tconstruct:creative_slot"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "slot": "slotless"

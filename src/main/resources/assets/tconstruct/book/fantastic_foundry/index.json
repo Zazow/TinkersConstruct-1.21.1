@@ -39,7 +39,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:large_plate",
+        "items": [
+          "tconstruct:large_plate"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:manyullyn"
@@ -60,7 +62,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:bow_grip",
+        "items": [
+          "tconstruct:bow_grip"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:hepatizon"
@@ -81,7 +85,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:shield_core",
+        "items": [
+          "tconstruct:shield_core"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:blazewood"
@@ -95,7 +101,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:plate_chestplate",
+        "items": [
+          "tconstruct:plate_chestplate"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "tic_broken": false,

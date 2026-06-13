@@ -3,7 +3,9 @@
   "title": "\u30a2\u30c3\u30d7\u30b0\u30ec\u30fc\u30c9",
   "item": {
     "type": "neoforge:components",
-    "items": "tconstruct:creative_slot",
+    "items": [
+      "tconstruct:creative_slot"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "slot": "upgrades"

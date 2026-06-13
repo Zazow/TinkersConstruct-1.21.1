@@ -3,7 +3,9 @@
   "title": "\u7121\u69fd\u4f4d\u5f37\u5316",
   "item": {
     "type": "neoforge:components",
-    "items": "tconstruct:creative_slot",
+    "items": [
+      "tconstruct:creative_slot"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "slot": "slotless"

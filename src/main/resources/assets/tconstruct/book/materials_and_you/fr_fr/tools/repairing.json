@@ -5,7 +5,9 @@
     [
       {
         "type": "neoforge:components",
-        "items": "tconstruct:pickaxe",
+        "items": [
+          "tconstruct:pickaxe"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "tic_broken": false,
@@ -24,7 +26,9 @@
       },
       {
         "type": "neoforge:components",
-        "items": "tconstruct:repair_kit",
+        "items": [
+          "tconstruct:repair_kit"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "tic_display": true,
@@ -36,7 +40,9 @@
   ],
   "result": {
     "type": "neoforge:components",
-    "items": "tconstruct:pickaxe",
+    "items": [
+      "tconstruct:pickaxe"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "tic_broken": false,

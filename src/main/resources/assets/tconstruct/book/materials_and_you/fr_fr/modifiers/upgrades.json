@@ -3,7 +3,9 @@
   "title": "Am\u00e9liorations",
   "item": {
     "type": "neoforge:components",
-    "items": "tconstruct:creative_slot",
+    "items": [
+      "tconstruct:creative_slot"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "slot": "upgrades"

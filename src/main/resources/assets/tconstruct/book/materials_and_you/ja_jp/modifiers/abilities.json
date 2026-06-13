@@ -3,7 +3,9 @@
   "title": "\u30a2\u30d3\u30ea\u30c6\u30a3",
   "item": {
     "type": "neoforge:components",
-    "items": "tconstruct:creative_slot",
+    "items": [
+      "tconstruct:creative_slot"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "slot": "abilities"

@@ -3,7 +3,9 @@
   "title": "\u9632\u5fa1\u5f3a\u5316",
   "item": {
     "type": "neoforge:components",
-    "items": "tconstruct:creative_slot",
+    "items": [
+      "tconstruct:creative_slot"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "slot": "defense"

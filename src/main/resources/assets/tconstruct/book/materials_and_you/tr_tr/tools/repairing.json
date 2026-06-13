@@ -5,7 +5,9 @@
     [
       {
         "type": "neoforge:components",
-        "items": "tconstruct:pickaxe",
+        "items": [
+          "tconstruct:pickaxe"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "tic_broken": false,
@@ -27,7 +29,9 @@
   ],
   "result": {
     "type": "neoforge:components",
-    "items": "tconstruct:pickaxe",
+    "items": [
+      "tconstruct:pickaxe"
+    ],
     "components": {
       "tconstruct:tool_data": {
         "tic_broken": false,

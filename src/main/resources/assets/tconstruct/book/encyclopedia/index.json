@@ -17,7 +17,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:pickaxe",
+        "items": [
+          "tconstruct:pickaxe"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "tic_broken": false,
@@ -45,7 +47,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:pick_head",
+        "items": [
+          "tconstruct:pick_head"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:ui_render#extra_large"
@@ -66,7 +70,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:bow_limb",
+        "items": [
+          "tconstruct:bow_limb"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:ui_render#handle"
@@ -87,7 +93,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:arrow_head",
+        "items": [
+          "tconstruct:arrow_head"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:ui_render#head"
@@ -102,7 +110,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:plate_chestplate",
+        "items": [
+          "tconstruct:plate_chestplate"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "tic_broken": false,
@@ -129,7 +139,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:leggings_plating",
+        "items": [
+          "tconstruct:leggings_plating"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:ui_render#large"
@@ -238,7 +250,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:creative_slot",
+        "items": [
+          "tconstruct:creative_slot"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "slot": "upgrades"
@@ -253,7 +267,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:creative_slot",
+        "items": [
+          "tconstruct:creative_slot"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "slot": "defense"
@@ -268,7 +284,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:creative_slot",
+        "items": [
+          "tconstruct:creative_slot"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "slot": "slotless"
@@ -283,7 +301,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:creative_slot",
+        "items": [
+          "tconstruct:creative_slot"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "slot": "abilities"

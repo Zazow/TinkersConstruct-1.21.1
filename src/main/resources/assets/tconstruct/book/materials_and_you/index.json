@@ -26,7 +26,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:tool_binding",
+        "items": [
+          "tconstruct:tool_binding"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:rock#stone"
@@ -55,7 +57,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:bowstring",
+        "items": [
+          "tconstruct:bowstring"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:string"
@@ -76,7 +80,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:arrow_shaft",
+        "items": [
+          "tconstruct:arrow_shaft"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "Material": "tconstruct:bamboo"
@@ -91,7 +97,9 @@
     "icon": {
       "item": {
         "type": "neoforge:components",
-        "items": "tconstruct:pickaxe",
+        "items": [
+          "tconstruct:pickaxe"
+        ],
         "components": {
           "tconstruct:tool_data": {
             "tic_broken": false,
