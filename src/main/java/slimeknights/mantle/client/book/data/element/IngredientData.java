@@ -150,7 +150,30 @@ public class IngredientData implements IDataElement {
       }
 
       JsonObject object = json.getAsJsonObject();
+      // Holder-based ingredient codecs (e.g. neoforge:components used for tool icons) need a
+      // registry-aware ops, which the Mantle loadable JSON path lacks. The book is parsed
+      // client-side, so resolve using the connection's registry access.
+      net.minecraft.core.RegistryAccess access = clientRegistryAccess();
+      if (access != null && (object.has("type") || object.has("components"))) {
+        com.mojang.serialization.DynamicOps<JsonElement> ops = access.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        Ingredient ingredient = Ingredient.CODEC.parse(ops, object).result().orElse(null);
+        if (ingredient != null) {
+          return SizedIngredient.of(ingredient);
+        }
+      }
       return SizedIngredient.deserialize(object);
+    }
+
+    /** Registry access for client-side book parsing, or null if unavailable */
+    private static net.minecraft.core.RegistryAccess clientRegistryAccess() {
+      net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+      if (mc.level != null) {
+        return mc.level.registryAccess();
+      }
+      if (mc.getConnection() != null) {
+        return mc.getConnection().registryAccess();
+      }
+      return null;
     }
   }
 }
